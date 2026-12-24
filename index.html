@@ -3007,8 +3007,24 @@
 
         window.signOutGoogle = async function () {
             try {
+                // Cancel any pending cloud sync before signing out
+                clearTimeout(syncTimer);
+                syncTimer = null;
+
                 await signOut(fbAuth);
-                showToast('Đã đăng xuất. Dữ liệu vẫn được giữ lại trên trình duyệt này.', 'info');
+
+                // Clear cached account data from LocalStorage and reset state to default
+                currentUser = null;
+                localStorage.removeItem(STORAGE_KEY);
+                appState = structuredClone(DEFAULT_STATE);
+
+                // Refresh UI across all tabs so no previous account data remains visible
+                renderDashboard();
+                renderVocabBank();
+                renderHistory();
+                renderSettings();
+
+                showToast('Đã đăng xuất và đặt lại dữ liệu về mặc định.', 'info');
             } catch (err) {
                 console.error('Sign-out error:', err);
                 showToast('Không thể đăng xuất lúc này.', 'error');

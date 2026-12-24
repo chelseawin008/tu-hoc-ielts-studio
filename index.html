@@ -871,7 +871,7 @@
                         <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
                             <h3 class="font-bold text-slate-900"><i class="fa-solid fa-key text-amber-500 mr-2"></i>Kết nối Gemini API Key</h3>
                             <p class="text-xs text-slate-500 leading-relaxed">
-                                Khi dán Gemini API Key (chỉ lưu cục bộ trong trình duyệt của bạn), mọi tính năng <strong>Chấm/Sửa bài tự động</strong> và <strong>Giám khảo IELTS ảo</strong> sẽ hoạt động trực tiếp cho bất kỳ đề nào bạn tự nhập.
+                                Khi dán Gemini API Key (tự động đồng bộ lên <code>users/{uid}</code> khi đã đăng nhập Google, hoặc lưu cục bộ khi dùng offline), mọi tính năng <strong>Chấm/Sửa bài tự động</strong> và <strong>Giám khảo IELTS ảo</strong> sẽ hoạt động trực tiếp cho bất kỳ đề nào bạn tự nhập.
                             </p>
                             <input id="set-api-key" type="password" placeholder="Dán Gemini API Key (AIza...)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono outline-none focus:border-indigo-500">
                             <div class="flex gap-2">
@@ -2844,13 +2844,13 @@
 
         let currentUser = null;
         let syncTimer = null;
-
-        // Build clean payload to store on users/{uid} (keep Gemini API key strictly local)
+        // Build payload to store on users/{uid}, including geminiApiKey
         function getSyncPayload() {
             return {
                 onboarded: Boolean(appState.onboarded),
                 currentBand: appState.currentBand,
                 targetBand: appState.targetBand,
+                geminiApiKey: (appState.apiKey || '').trim(),
                 streak: appState.streak || 0,
                 checkinDates: Array.isArray(appState.checkinDates) ? appState.checkinDates : [],
                 vocab: Array.isArray(appState.vocab) ? appState.vocab : [],
@@ -2933,19 +2933,21 @@
                 const snap = await getDoc(userRef);
                 if (snap.exists()) {
                     const cloudData = snap.data();
-                    // Keep local Gemini API key intact while syncing learning data
-                    const localApiKey = appState.apiKey || '';
+                    // Sync learning data and geminiApiKey from Firestore users/{uid}
+                    const syncedApiKey = typeof cloudData.geminiApiKey === 'string'
+                        ? cloudData.geminiApiKey
+                        : (appState.apiKey || '');
                     appState = {
                         ...structuredClone(DEFAULT_STATE),
                         ...appState,
                         onboarded: cloudData.onboarded ?? appState.onboarded,
                         currentBand: cloudData.currentBand ?? appState.currentBand,
                         targetBand: cloudData.targetBand ?? appState.targetBand,
+                        apiKey: syncedApiKey,
                         streak: cloudData.streak ?? appState.streak,
                         checkinDates: Array.isArray(cloudData.checkinDates) ? cloudData.checkinDates : appState.checkinDates,
                         vocab: Array.isArray(cloudData.vocab) ? cloudData.vocab : appState.vocab,
-                        history: Array.isArray(cloudData.history) ? cloudData.history : appState.history,
-                        apiKey: localApiKey
+                        history: Array.isArray(cloudData.history) ? cloudData.history : appState.history
                     };
                     // Cache cloud data back to LocalStorage without triggering a redundant write
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));

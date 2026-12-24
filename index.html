@@ -202,7 +202,32 @@
             </nav>
 
             <!-- AI Status Footer -->
-            <div class="p-4 border-t border-slate-100">
+            <div class="p-4 border-t border-slate-100 space-y-2.5">
+                <!-- Google Auth / Cloud Sync Mini Panel -->
+                <div id="sidebar-auth-box" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+                    <div id="sidebar-auth-logged-out">
+                        <button onclick="signInWithGoogle()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-google text-rose-500"></i>
+                            <span>Đăng nhập đồng bộ</span>
+                        </button>
+                    </div>
+                    <div id="sidebar-auth-logged-in" class="hidden space-y-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img id="sidebar-user-avatar" src="https://placehold.co/32x32/4f46e5/ffffff?text=U" onerror="this.src='https://placehold.co/32x32/4f46e5/ffffff?text=U'" alt="Avatar" class="w-7 h-7 rounded-full border border-indigo-200 shrink-0 object-cover">
+                            <div class="min-w-0 flex-1">
+                                <div id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate">Người dùng</div>
+                                <div id="cloud-sync-status" class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <span>Đã đồng bộ</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="signOutGoogle()" class="w-full py-1.5 rounded-lg bg-slate-200/70 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-[11px] font-semibold transition">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+
                 <div id="ai-status-pill" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 text-xs font-medium text-slate-600">
                     <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span id="ai-status-text">Chế độ Demo / Offline</span>
@@ -334,17 +359,20 @@
                     <!-- Recommended Topics Today & Recent History -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-900">Gợi ý luyện tập hôm nay</h3>
-                                <span class="text-xs font-semibold text-slate-400">Dựa trên kho đề mẫu</span>
-                            </div>
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-star"></i></span>
+                                Đề gợi ý hôm nay
+                            </h3>
                             <div id="dash-recommended-list" class="space-y-3"></div>
                         </div>
 
                         <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-900">Hoạt động gần đây</h3>
-                                <button onclick="switchTab('history')" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả</button>
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                                    Hoạt động gần đây
+                                </h3>
+                                <button onclick="switchTab('history')" class="text-xs font-bold text-indigo-600 hover:underline">Xem tất cả</button>
                             </div>
                             <div id="dash-recent-history" class="space-y-3"></div>
                         </div>
@@ -353,210 +381,181 @@
 
                 <!-- ==================== TAB: SPEAKING ==================== -->
                 <section id="view-speaking" class="tab-view hidden space-y-6 animate-fade-in">
-                    <!-- Header & Mode Switch -->
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Khu vực luyện Speaking</h2>
-                            <p class="text-sm text-slate-500 mt-0.5">Part 1, Part 2 & Part 3 — Gợi ý theo band, ghi âm, phân tích lỗi & nghe phát âm chuẩn.</p>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Phòng luyện Speaking</h2>
+                            <p class="text-sm text-slate-500">Part 1, Part 2 & Part 3 — Có gợi ý mở lời, bấm giờ, ghi âm, sửa lỗi & nghe đọc TTS.</p>
                         </div>
-                        <div class="inline-flex p-1 bg-slate-200/70 rounded-2xl self-start">
-                            <button id="spk-mode-bank" onclick="setSpeakingMode('bank')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">
-                                <i class="fa-solid fa-book-open mr-1.5"></i>Kho đề có sẵn
-                            </button>
-                            <button id="spk-mode-custom" onclick="setSpeakingMode('custom')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-                                <i class="fa-solid fa-plus mr-1.5"></i>Tự nhập đề
-                            </button>
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 self-start">
+                            <button id="spk-mode-bank" onclick="setSpeakingMode('bank')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">Kho đề có sẵn</button>
+                            <button id="spk-mode-custom" onclick="setSpeakingMode('custom')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Tự nhập / Tạo đề</button>
                         </div>
                     </div>
 
-                    <!-- Topic Bank Selector -->
+                    <!-- Bank Panel -->
                     <div id="spk-bank-panel" class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="filterSpeakingPart('All')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition" data-part="All">Tất cả</button>
-                            <button onclick="filterSpeakingPart('Part 1')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition" data-part="Part 1">Part 1 (30s)</button>
-                            <button onclick="filterSpeakingPart('Part 2')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition" data-part="Part 2">Part 2 (1m + 2m)</button>
-                            <button onclick="filterSpeakingPart('Part 3')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition" data-part="Part 3">Part 3 (45–60s)</button>
+                            <button data-part="All" onclick="filterSpeakingPart('All')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition">Tất cả</button>
+                            <button data-part="Part 1" onclick="filterSpeakingPart('Part 1')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Part 1</button>
+                            <button data-part="Part 2" onclick="filterSpeakingPart('Part 2')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Part 2 (Cue Card)</button>
+                            <button data-part="Part 3" onclick="filterSpeakingPart('Part 3')" class="spk-part-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Part 3</button>
                         </div>
                         <div id="spk-topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
 
-                    <!-- Custom Prompt Input Panel -->
+                    <!-- Custom Panel -->
                     <div id="spk-custom-panel" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                            <span class="text-xs font-bold text-slate-600 uppercase"><i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1.5"></i>Tự nhập hoặc nhờ AI tạo đề Speaking</span>
-                            <div class="flex items-center gap-2">
-                                <input id="spk-ai-topic" type="text" placeholder="Chủ đề (tùy chọn, VD: Travel)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-indigo-500 w-44 sm:w-56">
-                                <button id="btn-spk-gen-ai" onclick="generateSpeakingPromptAI()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-sparkles"></i>Tạo đề bằng AI
-                                </button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Phần thi</label>
-                                <select id="spk-custom-part" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 outline-none">
-                                    <option value="Part 1">Speaking Part 1</option>
-                                    <option value="Part 2" selected>Speaking Part 2 (Cue Card)</option>
-                                    <option value="Part 3">Speaking Part 3</option>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Chọn phần thi</label>
+                                <select id="spk-custom-part" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium outline-none">
+                                    <option value="Part 1">Part 1</option>
+                                    <option value="Part 2" selected>Part 2 (Cue Card)</option>
+                                    <option value="Part 3">Part 3</option>
                                 </select>
                             </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Tiêu đề / Chủ đề ngắn</label>
-                                <input id="spk-custom-title" type="text" placeholder="VD: Describe a book you read recently" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Chủ đề gợi ý cho AI (tùy chọn)</label>
+                                <div class="flex gap-2">
+                                    <input id="spk-ai-topic" type="text" placeholder="Ví dụ: Travel, Technology, Coffee..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
+                                    <button id="btn-spk-gen-ai" onclick="generateSpeakingPromptAI()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
+                                        <i class="fa-solid fa-sparkles"></i>Tạo đề bằng AI
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Nội dung đề bài / Câu hỏi</label>
-                            <textarea id="spk-custom-prompt" rows="3" placeholder="Dán bất kỳ câu hỏi hoặc Cue Card IELTS Speaking nào vào đây..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none"></textarea>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Tiêu đề đề bài</label>
+                            <input id="spk-custom-title" type="text" placeholder="Ví dụ: Describe your favorite book" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Nội dung câu hỏi Speaking</label>
+                            <textarea id="spk-custom-prompt" rows="4" placeholder="Dán hoặc nhập câu hỏi Speaking của bạn vào đây..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"></textarea>
                         </div>
                         <button onclick="startCustomSpeaking()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
-                            <i class="fa-solid fa-play mr-1.5"></i> Bắt đầu luyện đề này
+                            <i class="fa-solid fa-play mr-1.5"></i>Bắt đầu luyện đề này
                         </button>
                     </div>
 
-                    <!-- Speaking Active Practice Workspace (2 Columns on Desktop) -->
-                    <div id="spk-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Speaking Active Workspace -->
+                    <div id="spk-workspace" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
                         <!-- Left Column: Prompt, Hints, Timer, Recorder -->
-                        <div class="lg:col-span-5 space-y-4">
-                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-                                <div class="flex items-center justify-between mb-3">
+                        <div class="xl:col-span-5 space-y-4">
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between">
                                     <span id="spk-active-part" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Part 2</span>
-                                    <button onclick="speakText(currentSpeakingTopic.prompt, getTtsRate('spk'))" class="text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1 rounded-lg transition">
+                                    <button onclick="speakText(document.getElementById('spk-active-prompt').textContent, getTtsRate('spk'))" class="text-xs font-bold text-indigo-600 hover:underline">
                                         <i class="fa-solid fa-volume-high mr-1"></i>Nghe câu hỏi
                                     </button>
                                 </div>
-                                <h3 id="spk-active-title" class="text-lg font-extrabold text-slate-900 mb-2">Topic Title</h3>
-                                <div id="spk-active-prompt" class="text-sm text-slate-700 whitespace-pre-line bg-slate-50 rounded-2xl p-4 border border-slate-100 leading-relaxed"></div>
+                                <h3 id="spk-active-title" class="text-lg font-extrabold text-slate-900">Topic Title</h3>
+                                <div id="spk-active-prompt" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
 
-                                <!-- Toggleable Hints -->
-                                <div class="mt-4">
-                                    <button onclick="toggleSpeakingHints()" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 text-amber-800 text-sm font-semibold transition border border-amber-200/60">
-                                        <span><i class="fa-regular fa-lightbulb mr-2"></i>Khung gợi ý mở lời & Từ vựng</span>
-                                        <i id="spk-hints-chevron" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                                <!-- Hints Accordion -->
+                                <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 overflow-hidden">
+                                    <button onclick="toggleSpeakingHints()" class="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-indigo-800">
+                                        <span><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>Gợi ý mở lời (Từ vựng & Sentence Starters)</span>
+                                        <i id="spk-hints-chevron" class="fa-solid fa-chevron-down transition-transform"></i>
                                     </button>
-                                    <div id="spk-hints-body" class="hidden mt-3 space-y-3 animate-fade-in">
+                                    <div id="spk-hints-body" class="px-4 pb-4 space-y-3">
                                         <div>
-                                            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Từ vựng / Cụm từ ăn điểm</div>
-                                            <div id="spk-hints-vocab" class="space-y-2"></div>
+                                            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1.5">Từ vựng ăn điểm</div>
+                                            <div id="spk-hints-vocab" class="space-y-1.5"></div>
                                         </div>
                                         <div>
-                                            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Cấu trúc câu mẫu (Sentence Starters)</div>
-                                            <ul id="spk-hints-starters" class="space-y-1.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 list-disc list-inside"></ul>
+                                            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Cấu trúc mở câu</div>
+                                            <ul id="spk-hints-starters" class="list-disc list-inside text-xs text-slate-700 space-y-1"></ul>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Timer Card -->
-                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-xs font-bold uppercase text-slate-500">Đồng hồ thi thật</span>
-                                    <span id="spk-timer-phase" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Sẵn sàng</span>
+                            <!-- Timer & Audio Recorder -->
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div id="spk-timer-phase" class="text-xs font-bold text-slate-500 uppercase">Trả lời 30s</div>
+                                        <div id="spk-timer-display" class="text-3xl font-extrabold text-slate-900 font-mono">00:30</div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button onclick="startSpeakingTimer()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Bắt đầu</button>
+                                        <button onclick="pauseSpeakingTimer()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Dừng</button>
+                                        <button onclick="resetSpeakingTimer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-rotate-right"></i></button>
+                                    </div>
                                 </div>
-                                <div id="spk-timer-display" class="text-4xl font-extrabold text-center text-slate-900 tracking-wider font-mono py-2">00:30</div>
-                                <div class="flex justify-center gap-2 mt-3">
-                                    <button onclick="startSpeakingTimer()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"><i class="fa-solid fa-play mr-1"></i>Bắt đầu</button>
-                                    <button onclick="pauseSpeakingTimer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"><i class="fa-solid fa-pause mr-1"></i>Tạm dừng</button>
-                                    <button onclick="resetSpeakingTimer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"><i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại</button>
-                                </div>
-                            </div>
-
-                            <!-- Voice Recorder Card -->
-                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-xs font-bold uppercase text-slate-500">Ghi âm & Nghe lại</span>
-                                    <span id="rec-status" class="text-xs font-semibold text-slate-400">Chưa ghi</span>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <button id="btn-record" onclick="toggleRecording()" class="w-12 h-12 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-md transition shrink-0">
+                                <div class="pt-4 border-t border-slate-100 flex items-center gap-3">
+                                    <button id="btn-record" onclick="toggleRecording()" class="w-12 h-12 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center text-lg shadow-md transition shrink-0">
                                         <i id="rec-icon" class="fa-solid fa-microphone"></i>
                                     </button>
                                     <div class="flex-1 min-w-0">
-                                        <audio id="rec-audio-player" controls class="w-full h-9 hidden"></audio>
-                                        <p id="rec-helper-text" class="text-xs text-slate-500">Nhấn micro để thu âm câu trả lời trực tiếp trên trình duyệt.</p>
+                                        <div id="rec-status" class="text-xs font-semibold text-slate-600">Nhấn micro để ghi âm câu trả lời</div>
+                                        <div id="rec-helper-text" class="text-[11px] text-slate-400">Âm thanh lưu tạm trên máy để bạn nghe lại.</div>
+                                        <audio id="rec-audio-player" controls class="hidden w-full h-8 mt-1"></audio>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Right Column: Text Input -> Analysis, Upgrade, Band Samples & TTS -->
-                        <div class="lg:col-span-7 space-y-4">
+                        <!-- Right Column: Answer Input & Analysis Result -->
+                        <div class="xl:col-span-7 space-y-4">
                             <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <h3 class="font-bold text-slate-900">Nhập bài nói (Text) để Phân tích & Nâng band</h3>
-                                    <button onclick="fillSpeakingDemoAnswer()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
-                                        <i class="fa-solid fa-wand-sparkles mr-1"></i>Điền bài mẫu yếu để thử chấm
-                                    </button>
+                                    <h4 class="font-bold text-slate-900">Nhập câu trả lời (Text) để Phân tích & Nâng band</h4>
+                                    <button onclick="fillSpeakingDemoAnswer()" class="text-xs font-bold text-indigo-600 hover:underline">Điền bài mẫu yếu để thử</button>
                                 </div>
-                                <textarea id="spk-user-text" rows="5" placeholder="Gõ lại câu trả lời Speaking của bạn tại đây (bằng tiếng Anh)..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none leading-relaxed"></textarea>
+                                <textarea id="spk-user-text" rows="5" placeholder="Gõ lại nội dung bạn vừa nói bằng tiếng Anh..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-indigo-500"></textarea>
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <div class="flex items-center gap-2 text-xs text-slate-500">
                                         <span>Tốc độ đọc TTS:</span>
-                                        <select id="spk-tts-rate" class="rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-700">
-                                            <option value="0.75">0.75x (Chậm)</option>
-                                            <option value="1" selected>1.0x (Chuẩn)</option>
-                                            <option value="1.2">1.2x (Nhanh)</option>
+                                        <select id="spk-tts-rate" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold">
+                                            <option value="0.75">0.75x</option>
+                                            <option value="0.9">0.9x</option>
+                                            <option value="1.0" selected>1.0x</option>
+                                            <option value="1.15">1.15x</option>
                                         </select>
                                     </div>
-                                    <button id="btn-spk-analyze" onclick="analyzeSpeaking()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white text-sm font-bold shadow-md shadow-indigo-200 transition flex items-center gap-2">
+                                    <button id="btn-spk-analyze" onclick="analyzeSpeaking()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
                                         <i class="fa-solid fa-magnifying-glass-chart"></i> Phân tích & Nâng cấp
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- Speaking Analysis Result Area -->
-                            <div id="spk-result-panel" class="hidden space-y-4 animate-fade-in">
-                                <!-- Summary Score -->
-                                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="font-bold text-slate-900">Kết quả phân tích & Chỉnh sửa</h4>
-                                        <span id="spk-res-band" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Ước tính Band 5.0</span>
-                                    </div>
-
-                                    <!-- Errors & Explanations -->
-                                    <div>
-                                        <div class="text-xs font-bold uppercase text-rose-600 mb-2"><i class="fa-solid fa-circle-exclamation mr-1"></i>Lỗi sai & Giải thích</div>
-                                        <div id="spk-res-errors" class="space-y-2 text-sm"></div>
-                                    </div>
-
-                                    <!-- Upgrade Vocab -->
-                                    <div>
-                                        <div class="text-xs font-bold uppercase text-emerald-700 mb-2"><i class="fa-solid fa-arrow-trend-up mr-1"></i>Từ vựng nâng band gợi ý</div>
-                                        <div id="spk-res-vocab" class="flex flex-wrap gap-2"></div>
-                                    </div>
-
-                                    <!-- Corrected Answer + TTS -->
-                                    <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-4">
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="text-xs font-bold uppercase text-indigo-700">Bài sửa hoàn chỉnh</span>
-                                            <div class="flex gap-2">
-                                                <button onclick="speakText(document.getElementById('spk-res-corrected').textContent, getTtsRate('spk'))" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                                                    <i class="fa-solid fa-volume-high mr-1"></i>Nghe
-                                                </button>
-                                                <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 text-xs font-semibold">Dừng</button>
-                                            </div>
-                                        </div>
-                                        <p id="spk-res-corrected" class="text-sm text-slate-800 leading-relaxed"></p>
-                                    </div>
+                            <!-- Analysis Result Panel -->
+                            <div id="spk-result-panel" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-5 animate-fade-in">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-extrabold text-slate-900 text-lg">Kết quả phân tích</h4>
+                                    <span id="spk-res-band" class="px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">Ước tính Band 5.0</span>
                                 </div>
-
-                                <!-- Band-Tiered Sample Answers -->
-                                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                        <h4 class="font-bold text-slate-900">Đáp án gợi ý theo từng Band điểm</h4>
-                                        <div class="flex gap-1.5" id="spk-sample-tabs">
-                                            <button onclick="switchSpeakingSampleBand('basic')" data-sband="basic" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Band 4.5–5.0</button>
-                                            <button onclick="switchSpeakingSampleBand('mid')" data-sband="mid" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Band 6.0</button>
-                                            <button onclick="switchSpeakingSampleBand('high')" data-sband="high" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Band 7.0–7.5</button>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2">Lỗi cần sửa & Giải thích</div>
+                                    <div id="spk-res-errors" class="space-y-2 text-sm"></div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2">Cụm từ nâng band (bấm để lưu)</div>
+                                    <div id="spk-res-vocab" class="flex flex-wrap gap-2"></div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-emerald-800 uppercase">Bài sửa hoàn chỉnh</span>
+                                        <div class="flex gap-2">
+                                            <button onclick="speakText(document.getElementById('spk-res-corrected').textContent, getTtsRate('spk'))" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
+                                            <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-stop"></i></button>
                                         </div>
                                     </div>
-                                    <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
-                                        <p id="spk-sample-text" class="text-sm text-slate-800 leading-relaxed"></p>
-                                        <div class="mt-3 flex justify-end gap-2">
-                                            <button onclick="speakText(document.getElementById('spk-sample-text').textContent, getTtsRate('spk'))" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                                <i class="fa-solid fa-headphones mr-1"></i>Nghe bài mẫu này
-                                            </button>
+                                    <p id="spk-res-corrected" class="text-sm text-emerald-950 leading-relaxed"></p>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-500 uppercase">Đáp án gợi ý theo Band</span>
+                                        <div class="flex gap-1.5">
+                                            <button data-sband="basic" onclick="switchSpeakingSampleBand('basic')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">4.5–5.0</button>
+                                            <button data-sband="mid" onclick="switchSpeakingSampleBand('mid')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">6.0</button>
+                                            <button data-sband="high" onclick="switchSpeakingSampleBand('high')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">7.0–7.5</button>
                                         </div>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                        <p id="spk-sample-text" class="text-sm text-slate-800 leading-relaxed"></p>
+                                        <button onclick="speakText(document.getElementById('spk-sample-text').textContent, getTtsRate('spk'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
                                     </div>
                                 </div>
                             </div>
@@ -565,229 +564,180 @@
                 </section>
 
                 <!-- ==================== TAB: EXAMINER MODE ==================== -->
-                <section id="view-examiner" class="tab-view hidden space-y-5 animate-fade-in">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <section id="view-examiner" class="tab-view hidden space-y-6 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Phòng thi Speaking ảo (Examiner Mode)</h2>
-                            <p class="text-sm text-slate-500">Trò chuyện hỏi–đáp như giám khảo IELTS thật kèm đồng hồ đếm ngược từng phần.</p>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Giám khảo IELTS ảo</h2>
+                            <p id="exam-mode-label" class="text-sm text-slate-500">Chế độ Demo Script (Thêm Gemini API Key để hội thoại AI tự do)</p>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <div class="px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-2.5">
-                                <span id="exam-part-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Part 1</span>
-                                <span id="exam-timer" class="font-mono font-extrabold text-lg text-slate-900">04:00</span>
-                            </div>
-                            <button onclick="startExaminerSession()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
-                                <i class="fa-solid fa-rotate mr-1.5"></i>Bắt đầu mới
-                            </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="exam-part-badge" class="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-extrabold">Part 1</span>
+                            <span id="exam-timer" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-xs font-bold">04:00</span>
+                            <button onclick="startExaminerSession()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Bắt đầu lại</button>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm flex flex-col h-[560px] overflow-hidden">
-                        <!-- Examiner Header -->
-                        <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-lg">
-                                    <i class="fa-solid fa-user-tie"></i>
-                                </div>
-                                <div>
-                                    <div class="font-bold text-sm">Examiner Sarah (IELTS Virtual Examiner)</div>
-                                    <div class="text-xs text-indigo-200" id="exam-mode-label">Chế độ Demo Script (Thêm Gemini API Key để hội thoại AI tự do)</div>
-                                </div>
-                            </div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[520px]">
+                        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between">
                             <div class="flex gap-2">
-                                <button onclick="advanceExaminerPart('Part 1')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">Part 1</button>
-                                <button onclick="advanceExaminerPart('Part 2')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">Part 2</button>
-                                <button onclick="advanceExaminerPart('Part 3')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">Part 3</button>
+                                <button onclick="advanceExaminerPart('Part 1')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700">Part 1</button>
+                                <button onclick="advanceExaminerPart('Part 2')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700">Part 2</button>
+                                <button onclick="advanceExaminerPart('Part 3')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700">Part 3</button>
                             </div>
+                            <button onclick="endExaminerSession()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Kết thúc & Nhận xét</button>
                         </div>
-
-                        <!-- Chat Messages -->
-                        <div id="exam-chat-log" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50/70"></div>
-
-                        <!-- Reply Bar -->
-                        <div class="p-4 bg-white border-t border-slate-200 space-y-2">
-                            <div class="flex gap-2">
-                                <input id="exam-input" type="text" onkeydown="if(event.key==='Enter') sendExaminerReply()" placeholder="Nhập câu trả lời của bạn (tiếng Anh) rồi nhấn Enter..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
-                                <button onclick="sendExaminerReply()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
-                                    Gửi <i class="fa-solid fa-paper-plane ml-1.5"></i>
-                                </button>
-                                <button onclick="endExaminerSession()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
-                                    Nhận xét
-                                </button>
-                            </div>
+                        <div id="exam-chat-log" class="flex-1 p-5 overflow-y-auto space-y-3 bg-slate-50/50"></div>
+                        <div class="p-4 border-t border-slate-200 bg-white flex gap-2">
+                            <input id="exam-input" type="text" onkeydown="if(event.key==='Enter') sendExaminerReply()" placeholder="Nhập câu trả lời tiếng Anh của bạn..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
+                            <button onclick="sendExaminerReply()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">Gửi</button>
                         </div>
                     </div>
                 </section>
 
                 <!-- ==================== TAB: WRITING ==================== -->
                 <section id="view-writing" class="tab-view hidden space-y-6 animate-fade-in">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Khu vực luyện Writing</h2>
-                            <p class="text-sm text-slate-500 mt-0.5">Task 1 & Task 2 — 4 bước chuẩn: Dàn ý, Soạn thảo đếm từ, Checklist 4 tiêu chí & Nâng band.</p>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Phòng luyện Writing</h2>
+                            <p class="text-sm text-slate-500">Task 1 & Task 2 — 4 bước: Dàn ý, Khung viết đếm từ, Checklist 4 tiêu chí & Sửa bài TTS.</p>
                         </div>
-                        <div class="inline-flex p-1 bg-slate-200/70 rounded-2xl self-start">
-                            <button id="wrt-mode-bank" onclick="setWritingMode('bank')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">
-                                <i class="fa-solid fa-book-open mr-1.5"></i>Kho đề có sẵn
-                            </button>
-                            <button id="wrt-mode-custom" onclick="setWritingMode('custom')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-                                <i class="fa-solid fa-plus mr-1.5"></i>Tự nhập đề
-                            </button>
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 self-start">
+                            <button id="wrt-mode-bank" onclick="setWritingMode('bank')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">Kho đề có sẵn</button>
+                            <button id="wrt-mode-custom" onclick="setWritingMode('custom')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Tự nhập / Tạo đề</button>
                         </div>
                     </div>
 
                     <!-- Writing Bank -->
                     <div id="wrt-bank-panel" class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="filterWritingTask('All')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition" data-task="All">Tất cả</button>
-                            <button onclick="filterWritingTask('Task 1')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition" data-task="Task 1">Task 1 (20 phút)</button>
-                            <button onclick="filterWritingTask('Task 2')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition" data-task="Task 2">Task 2 (40 phút)</button>
+                            <button data-task="All" onclick="filterWritingTask('All')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition">Tất cả</button>
+                            <button data-task="Task 1" onclick="filterWritingTask('Task 1')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Task 1</button>
+                            <button data-task="Task 2" onclick="filterWritingTask('Task 2')" class="wrt-task-filter px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Task 2</button>
                         </div>
                         <div id="wrt-topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
 
-                    <!-- Custom Writing Prompt -->
+                    <!-- Writing Custom -->
                     <div id="wrt-custom-panel" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                            <span class="text-xs font-bold text-slate-600 uppercase"><i class="fa-solid fa-wand-magic-sparkles text-emerald-600 mr-1.5"></i>Tự nhập hoặc nhờ AI tạo đề Writing</span>
-                            <div class="flex items-center gap-2">
-                                <input id="wrt-ai-topic" type="text" placeholder="Chủ đề (tùy chọn, VD: Education)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-emerald-500 w-44 sm:w-56">
-                                <button id="btn-wrt-gen-ai" onclick="generateWritingPromptAI()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-sparkles"></i>Tạo đề bằng AI
-                                </button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Loại bài</label>
-                                <select id="wrt-custom-task" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium outline-none">
-                                    <option value="Task 1">Writing Task 1 (150+ từ)</option>
-                                    <option value="Task 2" selected>Writing Task 2 (250+ từ)</option>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Chọn Task</label>
+                                <select id="wrt-custom-task" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium outline-none">
+                                    <option value="Task 1">Task 1 (20 phút, ≥150 từ)</option>
+                                    <option value="Task 2" selected>Task 2 (40 phút, ≥250 từ)</option>
                                 </select>
                             </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Tiêu đề ngắn</label>
-                                <input id="wrt-custom-title" type="text" placeholder="VD: Online learning vs Classroom learning" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Chủ đề gợi ý cho AI (tùy chọn)</label>
+                                <div class="flex gap-2">
+                                    <input id="wrt-ai-topic" type="text" placeholder="Ví dụ: Environment, Education, Remote work..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
+                                    <button id="btn-wrt-gen-ai" onclick="generateWritingPromptAI()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
+                                        <i class="fa-solid fa-sparkles"></i>Tạo đề bằng AI
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Đề bài đầy đủ</label>
-                            <textarea id="wrt-custom-prompt" rows="3" placeholder="Dán đề bài Writing Task 1 hoặc Task 2 vào đây..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none"></textarea>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Tiêu đề đề bài</label>
+                            <input id="wrt-custom-title" type="text" placeholder="Ví dụ: Benefits of learning foreign languages" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
                         </div>
-                        <button onclick="startCustomWriting()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
-                            <i class="fa-solid fa-play mr-1.5"></i> Bắt đầu viết đề này
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Nội dung đề bài Writing</label>
+                            <textarea id="wrt-custom-prompt" rows="4" placeholder="Dán đề bài Writing Task 1 hoặc Task 2 vào đây..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"></textarea>
+                        </div>
+                        <button onclick="startCustomWriting()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                            <i class="fa-solid fa-pen-nib mr-1.5"></i>Mở khung viết
                         </button>
                     </div>
 
-                    <!-- Writing Workspace (4 Steps) -->
-                    <div id="wrt-workspace" class="hidden space-y-5">
-                        <!-- Prompt Card -->
-                        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-                            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <!-- Writing Workspace -->
+                    <div id="wrt-workspace" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <div class="xl:col-span-5 space-y-4">
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3">
                                 <div class="flex items-center gap-2">
                                     <span id="wrt-active-task" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Task 2</span>
-                                    <span id="wrt-active-type" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Opinion</span>
+                                    <span id="wrt-active-type" class="text-xs font-semibold text-slate-500">Opinion</span>
                                 </div>
-                                <!-- Writing Timer Controls -->
-                                <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-                                    <i class="fa-regular fa-clock text-indigo-600 text-sm"></i>
-                                    <span id="wrt-timer-display" class="font-mono font-extrabold text-sm text-slate-900">40:00</span>
-                                    <button onclick="toggleWritingTimer()" id="wrt-timer-btn" class="text-xs font-bold text-indigo-600 hover:underline ml-1">Bật</button>
-                                    <button onclick="resetWritingTimer()" class="text-xs text-slate-400 hover:text-slate-700 ml-1"><i class="fa-solid fa-rotate-left"></i></button>
-                                </div>
-                            </div>
-                            <h3 id="wrt-active-title" class="text-lg font-extrabold text-slate-900 mb-2"></h3>
-                            <p id="wrt-active-prompt" class="text-sm text-slate-700 bg-slate-50 rounded-2xl p-4 border border-slate-100 leading-relaxed"></p>
-                            <div id="wrt-active-visual" class="hidden mt-4 rounded-2xl border border-slate-200 bg-white p-4"></div>
-                        </div>
-
-                        <!-- Step 1: Outline & Step 2: Editor -->
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            <!-- Left: Step 1 Outline + Step 3 Checklist -->
-                            <div class="lg:col-span-5 space-y-5">
-                                <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="font-bold text-slate-900 text-sm"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-xs mr-2">1</span>Phân tích đề & Dàn ý mẫu</h4>
-                                    </div>
-                                    <ul id="wrt-sample-outline" class="text-xs text-slate-700 space-y-1.5 bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-100 list-disc list-inside leading-relaxed"></ul>
-                                    <textarea id="wrt-user-outline" rows="3" placeholder="Ghi nhanh 2–3 ý chính của riêng bạn trước khi viết..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs focus:border-indigo-500 outline-none"></textarea>
-                                </div>
-
-                                <!-- Step 3: 4 Criteria Checklist -->
-                                <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="font-bold text-slate-900 text-sm"><span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs mr-2">3</span>Checklist 4 tiêu chí IELTS</h4>
-                                        <span id="wrt-checklist-score" class="text-xs font-bold text-emerald-600">0/8</span>
-                                    </div>
-                                    <div id="wrt-checklist-container" class="space-y-2.5 text-xs"></div>
-                                </div>
+                                <h3 id="wrt-active-title" class="text-lg font-extrabold text-slate-900">Title</h3>
+                                <p id="wrt-active-prompt" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+                                <div id="wrt-active-visual" class="hidden pt-2"></div>
                             </div>
 
-                            <!-- Right: Step 2 Dedicated Editor -->
-                            <div class="lg:col-span-7 space-y-4">
-                                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <h4 class="font-bold text-slate-900 text-sm"><span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center text-xs mr-2">2</span>Khung soạn thảo chuyên dụng</h4>
-                                        <div class="flex items-center gap-3">
-                                            <button onclick="fillWritingDemoAnswer()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-lg transition">Điền bài mẫu yếu</button>
-                                            <span id="wrt-word-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 từ</span>
-                                        </div>
-                                    </div>
-                                    <textarea id="wrt-user-text" oninput="updateWordCount()" rows="13" placeholder="Viết bài essay/report của bạn tại đây..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none leading-relaxed"></textarea>
-                                    <div class="flex flex-wrap items-center justify-between gap-3">
-                                        <div class="text-xs text-slate-500" id="wrt-word-target">Mục tiêu tối thiểu: 250 từ</div>
-                                        <button id="btn-wrt-analyze" onclick="analyzeWriting()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white text-sm font-bold shadow-md shadow-indigo-200 transition flex items-center gap-2">
-                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Bước 4: Phân tích & Sửa bài
-                                        </button>
-                                    </div>
-                                </div>
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3">
+                                <h4 class="font-bold text-slate-900 text-sm">Bước 1: Phân tích đề & Dàn ý mẫu</h4>
+                                <ul id="wrt-sample-outline" class="list-disc list-inside text-xs text-slate-600 space-y-1.5"></ul>
+                                <textarea id="wrt-user-outline" rows="3" placeholder="Ghi nhanh ý chính / dàn ý của riêng bạn..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs outline-none focus:border-emerald-500"></textarea>
                             </div>
-                        </div>
 
-                        <!-- Step 4: Analysis & Band Samples -->
-                        <div id="wrt-result-panel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in">
-                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-900">Phân tích, Sửa lỗi & Từ vựng</h4>
-                                    <span id="wrt-res-band" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">Ước tính Band 5.0</span>
+                                    <h4 class="font-bold text-slate-900 text-sm">Bước 3: Checklist 4 tiêu chí</h4>
+                                    <span id="wrt-checklist-score" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">0/8</span>
                                 </div>
-                                <div>
-                                    <div class="text-xs font-bold uppercase text-rose-600 mb-2">Điểm cần cải thiện</div>
-                                    <div id="wrt-res-errors" class="space-y-2 text-sm"></div>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold uppercase text-emerald-700 mb-2">Từ vựng học thuật nâng band</div>
-                                    <div id="wrt-res-vocab" class="flex flex-wrap gap-2"></div>
-                                </div>
-                                <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-4">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="text-xs font-bold uppercase text-indigo-700">Bài viết sửa hoàn chỉnh</span>
-                                        <div class="flex gap-2">
-                                            <button onclick="speakText(document.getElementById('wrt-res-corrected').textContent, 1.0)" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                                                <i class="fa-solid fa-volume-high mr-1"></i>Nghe
-                                            </button>
-                                            <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 text-xs font-semibold">Dừng</button>
-                                        </div>
+                                <div id="wrt-checklist-container" class="space-y-1 text-xs text-slate-700"></div>
+                            </div>
+                        </div>
+
+                        <div class="xl:col-span-7 space-y-4">
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">Bước 2: Khung soạn thảo</h4>
+                                        <div id="wrt-word-target" class="text-xs text-slate-500">Mục tiêu tối thiểu: 250 từ</div>
                                     </div>
-                                    <p id="wrt-res-corrected" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></p>
+                                    <div class="flex items-center gap-2">
+                                        <span id="wrt-word-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 từ</span>
+                                        <span id="wrt-timer-display" class="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono text-xs font-bold">40:00</span>
+                                        <button id="wrt-timer-btn" onclick="toggleWritingTimer()" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Bật</button>
+                                        <button onclick="resetWritingTimer()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold"><i class="fa-solid fa-rotate-right"></i></button>
+                                    </div>
+                                </div>
+                                <textarea id="wrt-user-text" rows="10" oninput="updateWordCount()" placeholder="Bắt đầu viết bài essay hoặc report của bạn tại đây..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed outline-none focus:border-emerald-500"></textarea>
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <button onclick="fillWritingDemoAnswer()" class="text-xs font-bold text-indigo-600 hover:underline">Điền bài mẫu yếu</button>
+                                        <select id="wrt-tts-rate" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold">
+                                            <option value="0.85">0.85x</option>
+                                            <option value="1.0" selected>1.0x</option>
+                                            <option value="1.15">1.15x</option>
+                                        </select>
+                                    </div>
+                                    <button id="btn-wrt-analyze" onclick="analyzeWriting()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Bước 4: Phân tích & Sửa bài
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <h4 class="font-bold text-slate-900">Bài mẫu tham khảo theo Band</h4>
-                                    <div class="flex gap-1.5">
-                                        <button onclick="switchWritingSampleBand('basic')" data-wband="basic" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">4.5–5.0</button>
-                                        <button onclick="switchWritingSampleBand('mid')" data-wband="mid" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">6.0</button>
-                                        <button onclick="switchWritingSampleBand('high')" data-wband="high" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">7.0–7.5</button>
-                                    </div>
+                            <!-- Writing Result Panel -->
+                            <div id="wrt-result-panel" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-5 animate-fade-in">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-extrabold text-slate-900 text-lg">Kết quả phân tích & Sửa bài</h4>
+                                    <span id="wrt-res-band" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">Ước tính Band 5.0</span>
                                 </div>
-                                <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
-                                    <p id="wrt-sample-text" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></p>
-                                    <div class="mt-4 flex justify-end">
-                                        <button onclick="speakText(document.getElementById('wrt-sample-text').textContent, 1.0)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                            <i class="fa-solid fa-headphones mr-1"></i>Nghe bài mẫu này
-                                        </button>
+                                <div id="wrt-res-errors" class="space-y-2 text-sm"></div>
+                                <div id="wrt-res-vocab" class="flex flex-wrap gap-2"></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-emerald-800 uppercase">Bài viết sửa hoàn chỉnh</span>
+                                        <div class="flex gap-2">
+                                            <button onclick="speakText(document.getElementById('wrt-res-corrected').textContent, getTtsRate('wrt'))" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
+                                            <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-stop"></i></button>
+                                        </div>
+                                    </div>
+                                    <p id="wrt-res-corrected" class="text-sm text-emerald-950 whitespace-pre-line leading-relaxed"></p>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-500 uppercase">Bài mẫu theo Band</span>
+                                        <div class="flex gap-1.5">
+                                            <button data-wband="basic" onclick="switchWritingSampleBand('basic')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">4.5–5.0</button>
+                                            <button data-wband="mid" onclick="switchWritingSampleBand('mid')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">6.0</button>
+                                            <button data-wband="high" onclick="switchWritingSampleBand('high')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">7.0–7.5</button>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                        <p id="wrt-sample-text" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></p>
+                                        <button onclick="speakText(document.getElementById('wrt-sample-text').textContent, getTtsRate('wrt'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
                                     </div>
                                 </div>
                             </div>
@@ -797,90 +747,103 @@
 
                 <!-- ==================== TAB: VOCAB BANK ==================== -->
                 <section id="view-vocab" class="tab-view hidden space-y-6 animate-fade-in">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Sổ từ vựng cá nhân (Vocab Bank)</h2>
-                            <p class="text-sm text-slate-500">Ôn tập nhanh bằng thẻ Flashcard lật mặt (Tiếng Anh – Nghĩa tiếng Việt – Ví dụ).</p>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Sổ từ vựng cá nhân</h2>
+                            <p class="text-sm text-slate-500">Lưu từ kèm phiên âm IPA, từ loại và ôn nhanh bằng Flashcard lật mặt.</p>
                         </div>
-                        <button onclick="toggleFlashcardMode()" id="btn-toggle-flashcard" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow-md shadow-purple-200 transition self-start">
-                            <i class="fa-solid fa-clone mr-1.5"></i>Chế độ Flashcard
+                        <button onclick="toggleFlashcardMode()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow-sm transition self-start">
+                            <i class="fa-solid fa-clone mr-1.5"></i>Chế độ Flashcard 3D
                         </button>
                     </div>
 
-                    <!-- Flashcard View -->
-                    <div id="vocab-flashcard-panel" class="hidden flex flex-col items-center space-y-5 py-4">
-                        <div class="perspective-1000 w-full max-w-md h-64 cursor-pointer" onclick="flipFlashcard()">
-                            <div id="flashcard-inner" class="relative w-full h-full preserve-3d">
-                                <!-- Front -->
-                                <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-3xl shadow-xl p-8 flex flex-col items-center justify-center text-center">
-                                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-3">Nhấn để lật xem nghĩa</span>
-                                    <div id="fc-pos" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-indigo-50 mb-2">adj.</div>
-                                    <div id="fc-word" class="text-3xl font-extrabold mb-1.5">cozy</div>
-                                    <div id="fc-ipa" class="text-sm font-mono text-indigo-100 mb-3">/ˈkoʊ.zi/</div>
-                                    <button onclick="event.stopPropagation(); speakText(document.getElementById('fc-word').textContent, 0.9)" class="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold transition">
-                                        <i class="fa-solid fa-volume-high mr-1"></i>Phát âm
-                                    </button>
+                    <!-- Flashcard 3D Panel -->
+                    <div id="vocab-flashcard-panel" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col items-center gap-4">
+                        <div class="perspective-1000 w-full max-w-md h-56 cursor-pointer" onclick="flipFlashcard()">
+                            <div id="flashcard-inner" class="preserve-3d relative w-full h-full">
+                                <div class="backface-hidden absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white p-6 flex flex-col items-center justify-center shadow-lg">
+                                    <span id="fc-pos" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">n. phr.</span>
+                                    <div id="fc-word" class="text-2xl font-extrabold text-center">bustling city</div>
+                                    <div id="fc-ipa" class="font-mono text-sm text-indigo-100 mt-1">/ˈbʌs.lɪŋ ˈsɪt.i/</div>
+                                    <div class="text-[11px] text-indigo-200 mt-4">Bấm để lật xem nghĩa</div>
                                 </div>
-                                <!-- Back -->
-                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white border-2 border-indigo-200 rounded-3xl shadow-xl p-8 flex flex-col items-center justify-center text-center">
-                                    <div id="fc-meaning" class="text-2xl font-extrabold text-indigo-700 mb-3">ấm cúng</div>
-                                    <p id="fc-example" class="text-sm text-slate-600 italic leading-relaxed"></p>
-                                    <span class="mt-4 text-xs font-semibold text-slate-400">Nhấn để quay lại mặt trước</span>
+                                <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-slate-900 text-white p-6 flex flex-col items-center justify-center shadow-lg text-center">
+                                    <div id="fc-meaning" class="text-xl font-bold text-amber-300">thành phố nhộn nhịp</div>
+                                    <p id="fc-example" class="text-sm text-slate-200 italic mt-3">"Ho Chi Minh City is a bustling city."</p>
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-4">
-                            <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm text-slate-700"><i class="fa-solid fa-chevron-left mr-1"></i>Trước</button>
-                            <span id="fc-counter" class="text-sm font-bold text-slate-600">1 / 1</span>
-                            <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm text-slate-700">Tiếp<i class="fa-solid fa-chevron-right ml-1"></i></button>
+                            <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="fc-counter" class="text-sm font-bold text-slate-600">1 / 3</span>
+                            <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                     </div>
 
-                    <!-- Add New Vocab Form -->
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                            <input id="add-vocab-word" type="text" placeholder="Từ / cụm từ tiếng Anh" class="md:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
-                            <input id="add-vocab-ipa" type="text" placeholder="IPA (VD: /ˈkoʊ.zi/)" class="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono outline-none focus:border-indigo-500">
-                            <select id="add-vocab-pos" class="md:col-span-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-semibold outline-none focus:border-indigo-500">
-                                <option value="n.">n.</option>
-                                <option value="v.">v.</option>
-                                <option value="adj.">adj.</option>
-                                <option value="adv.">adv.</option>
-                                <option value="n. phr.">n. phr.</option>
-                                <option value="v. phr.">v. phr.</option>
-                                <option value="phr.">phr.</option>
-                            </select>
-                            <input id="add-vocab-meaning" type="text" placeholder="Nghĩa tiếng Việt" class="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
-                            <input id="add-vocab-example" type="text" placeholder="Câu ví dụ (tùy chọn)" class="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500">
-                            <button onclick="addManualVocab()" class="md:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2.5 transition">
-                                <i class="fa-solid fa-plus mr-1"></i>Thêm từ
-                            </button>
-                        </div>
+                    <!-- Manual Add Form -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                        <input id="add-vocab-word" type="text" placeholder="Từ tiếng Anh *" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none">
+                        <input id="add-vocab-ipa" type="text" placeholder="Phiên âm IPA" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono outline-none">
+                        <select id="add-vocab-pos" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none">
+                            <option value="n.">n.</option>
+                            <option value="v.">v.</option>
+                            <option value="adj.">adj.</option>
+                            <option value="adv.">adv.</option>
+                            <option value="n. phr.">n. phr.</option>
+                            <option value="v. phr.">v. phr.</option>
+                            <option value="phr.">phr.</option>
+                        </select>
+                        <input id="add-vocab-meaning" type="text" placeholder="Nghĩa tiếng Việt *" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none">
+                        <input id="add-vocab-example" type="text" placeholder="Câu ví dụ" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none">
+                        <button onclick="addManualVocab()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2">+ Thêm từ</button>
                     </div>
 
-                    <!-- Vocab List -->
                     <div id="vocab-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
 
                 <!-- ==================== TAB: HISTORY ==================== -->
                 <section id="view-history" class="tab-view hidden space-y-6 animate-fade-in">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Lịch sử bài làm</h2>
-                            <p class="text-sm text-slate-500">Theo dõi lại các bài Speaking & Writing đã phân tích để thấy sự tiến bộ.</p>
-                        </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Lịch sử bài làm</h2>
+                        <p class="text-sm text-slate-500">Toàn bộ các bài Speaking & Writing bạn đã phân tích.</p>
                     </div>
-                    <div id="history-list" class="space-y-4"></div>
+                    <div id="history-list" class="space-y-3"></div>
                 </section>
 
                 <!-- ==================== TAB: SETTINGS ==================== -->
                 <section id="view-settings" class="tab-view hidden space-y-6 animate-fade-in">
                     <div>
-                        <h2 class="text-2xl font-extrabold text-slate-900">Cài đặt & Kết nối AI</h2>
-                        <p class="text-sm text-slate-500">Chỉnh mục tiêu Band điểm, kết nối Gemini API Key và sao lưu dữ liệu LocalStorage.</p>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Cài đặt & Kết nối</h2>
+                        <p class="text-sm text-slate-500">Tùy chỉnh band mục tiêu, Gemini API Key, đồng bộ Google Cloud & sao lưu JSON.</p>
                     </div>
-
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Cloud Sync Account (Firebase Auth) -->
+                        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-cloud"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Đồng bộ đám mây (Google Account)</h3>
+                                    <p id="settings-auth-desc" class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                                        Đăng nhập bằng Google để tự động lưu và đồng bộ <strong>Band mục tiêu, Streak, Lịch sử bài làm & Sổ từ vựng</strong> giữa Laptop và Điện thoại (LocalStorage vẫn được giữ làm bộ nhớ đệm offline).
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button id="settings-btn-signin" onclick="signInWithGoogle()" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold shadow-sm transition flex items-center gap-2">
+                                    <i class="fa-brands fa-google text-rose-500"></i>
+                                    <span>Đăng nhập Google</span>
+                                </button>
+                                <button id="settings-btn-sync-now" onclick="forceCloudSync()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold transition">
+                                    <i class="fa-solid fa-rotate mr-1.5"></i>Đồng bộ ngay
+                                </button>
+                                <button id="settings-btn-signout" onclick="signOutGoogle()" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-sm font-semibold transition">
+                                    Đăng xuất
+                                </button>
+                            </div>
+                        </div>
+
                         <!-- Band Profile -->
                         <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
                             <h3 class="font-bold text-slate-900"><i class="fa-solid fa-bullseye text-indigo-600 mr-2"></i>Mục tiêu Band điểm</h3>
@@ -1565,46 +1528,44 @@
             } catch (e) {
                 console.warn('Could not save state', e);
             }
+            // Automatically trigger Firestore cloud sync when signed in
+            if (typeof window.scheduleCloudSync === 'function') {
+                window.scheduleCloudSync();
+            }
         }
 
         function getTodayStr() {
             return new Date().toISOString().slice(0, 10);
         }
 
-        function getTierInfo(bandVal) {
-            const b = parseFloat(bandVal);
-            if (b <= 5.0) return { key: 'basic', label: 'Cơ bản (0–5.0)', color: 'bg-sky-50 text-sky-700' };
-            if (b <= 6.0) return { key: 'mid', label: 'Trung cấp (5.5–6.0)', color: 'bg-indigo-50 text-indigo-700' };
-            return { key: 'high', label: 'Nâng cao (6.5–7.5)', color: 'bg-purple-50 text-purple-700' };
-        }
-
-        /* =========================================================
-           3. UI UTILITIES (TOAST, NAVIGATION, TTS)
-           ========================================================= */
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-slate-900 text-white border-slate-700',
-                error: 'bg-rose-600 text-white border-rose-500',
-                info: 'bg-indigo-600 text-white border-indigo-500'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2 animate-fade-in ${colors[type] || colors.info}`;
-            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 3200);
+        function getTierInfo(band) {
+            const b = parseFloat(band);
+            if (b <= 5.0) return { key: 'basic', label: 'Cơ bản (0–5.0)' };
+            if (b <= 6.0) return { key: 'mid', label: 'Trung cấp (5.5–6.0)' };
+            return { key: 'high', label: 'Nâng cao (6.5–7.5)' };
         }
 
         function toggleSidebar(open) {
             const sb = document.getElementById('sidebar');
             const bd = document.getElementById('sidebar-backdrop');
-            if (open) {
-                sb.classList.remove('-translate-x-full');
-                bd.classList.remove('hidden');
-            } else {
-                sb.classList.add('-translate-x-full');
-                bd.classList.add('hidden');
-            }
+            if (!sb || !bd) return;
+            sb.classList.toggle('-translate-x-full', !open);
+            bd.classList.toggle('hidden', !open);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-slate-900 text-white border-slate-800',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-indigo-600 text-white border-indigo-500'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold animate-fade-in ${colors[type] || colors.success}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
         }
 
         function switchTab(tabId) {
@@ -2845,6 +2806,220 @@
                 const modal = document.getElementById('onboarding-modal');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+            }
+        });
+    </script>
+
+    <!-- ==================== FIREBASE AUTH & FIRESTORE SYNC MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase configuration provided by user
+        const firebaseConfig = {
+            apiKey: "AIzaSyCpvoxJG-Q81hBsHHb1DK7hEkwWj-e0F2k",
+            authDomain: "ielts-studio-sync.firebaseapp.com",
+            projectId: "ielts-studio-sync",
+            storageBucket: "ielts-studio-sync.firebasestorage.app",
+            messagingSenderId: "527785263281",
+            appId: "1:527785263281:web:0d94cb938c323e0eeee290"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let syncTimer = null;
+
+        // Build clean payload to store on users/{uid} (keep Gemini API key strictly local)
+        function getSyncPayload() {
+            return {
+                onboarded: Boolean(appState.onboarded),
+                currentBand: appState.currentBand,
+                targetBand: appState.targetBand,
+                streak: appState.streak || 0,
+                checkinDates: Array.isArray(appState.checkinDates) ? appState.checkinDates : [],
+                vocab: Array.isArray(appState.vocab) ? appState.vocab : [],
+                history: Array.isArray(appState.history) ? appState.history : [],
+                updatedAt: new Date().toISOString()
+            };
+        }
+
+        function setSyncBadge(state, text) {
+            const el = document.getElementById('cloud-sync-status');
+            if (!el) return;
+            const map = {
+                synced: { cls: 'text-emerald-600', icon: 'fa-cloud-arrow-up' },
+                syncing: { cls: 'text-indigo-600', icon: 'fa-spinner fa-spin' },
+                error: { cls: 'text-rose-600', icon: 'fa-cloud-bolt' }
+            };
+            const cfg = map[state] || map.synced;
+            el.className = `text-[10px] font-semibold flex items-center gap-1 ${cfg.cls}`;
+            el.innerHTML = `<i class="fa-solid ${cfg.icon}"></i><span>${text}</span>`;
+        }
+
+        function updateAuthUI(user) {
+            const sbOut = document.getElementById('sidebar-auth-logged-out');
+            const sbIn = document.getElementById('sidebar-auth-logged-in');
+            const setSignIn = document.getElementById('settings-btn-signin');
+            const setSyncNow = document.getElementById('settings-btn-sync-now');
+            const setSignOut = document.getElementById('settings-btn-signout');
+            const setDesc = document.getElementById('settings-auth-desc');
+
+            if (user) {
+                sbOut?.classList.add('hidden');
+                sbIn?.classList.remove('hidden');
+                document.getElementById('sidebar-user-name').textContent = user.displayName || user.email || 'Người dùng';
+                if (user.photoURL) {
+                    document.getElementById('sidebar-user-avatar').src = user.photoURL;
+                }
+                setSignIn?.classList.add('hidden');
+                setSyncNow?.classList.remove('hidden');
+                setSignOut?.classList.remove('hidden');
+                if (setDesc) {
+                    setDesc.innerHTML = `Đang đăng nhập bằng <strong>${user.email || user.displayName}</strong>. Mọi thay đổi được tự động đồng bộ lên <code>users/${user.uid}</code>.`;
+                }
+            } else {
+                sbOut?.classList.remove('hidden');
+                sbIn?.classList.add('hidden');
+                setSignIn?.classList.remove('hidden');
+                setSyncNow?.classList.add('hidden');
+                setSignOut?.classList.add('hidden');
+                if (setDesc) {
+                    setDesc.innerHTML = `Đăng nhập bằng Google để tự động lưu và đồng bộ <strong>Band mục tiêu, Streak, Lịch sử bài làm & Sổ từ vựng</strong> giữa Laptop và Điện thoại (LocalStorage vẫn được giữ làm bộ nhớ đệm offline).`;
+                }
+            }
+        }
+
+        // Push current state to Firestore users/{uid}
+        async function pushToCloud(showSuccessToast = false) {
+            if (!currentUser) return;
+            setSyncBadge('syncing', 'Đang đồng bộ...');
+            try {
+                const userRef = doc(fbDb, 'users', currentUser.uid);
+                await setDoc(userRef, getSyncPayload(), { merge: true });
+                setSyncBadge('synced', 'Đã đồng bộ');
+                if (showSuccessToast) {
+                    showToast('Đã đồng bộ dữ liệu lên Cloud Firestore!');
+                }
+            } catch (err) {
+                console.error('Firestore push error:', err);
+                setSyncBadge('error', 'Lưu tạm offline');
+                if (showSuccessToast) {
+                    showToast('Không thể đồng bộ lên cloud. Dữ liệu vẫn được lưu offline trên máy.', 'error');
+                }
+            }
+        }
+
+        // Pull state from Firestore users/{uid} on login
+        async function pullFromCloud(user) {
+            setSyncBadge('syncing', 'Đang tải dữ liệu...');
+            try {
+                const userRef = doc(fbDb, 'users', user.uid);
+                const snap = await getDoc(userRef);
+                if (snap.exists()) {
+                    const cloudData = snap.data();
+                    // Keep local Gemini API key intact while syncing learning data
+                    const localApiKey = appState.apiKey || '';
+                    appState = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...appState,
+                        onboarded: cloudData.onboarded ?? appState.onboarded,
+                        currentBand: cloudData.currentBand ?? appState.currentBand,
+                        targetBand: cloudData.targetBand ?? appState.targetBand,
+                        streak: cloudData.streak ?? appState.streak,
+                        checkinDates: Array.isArray(cloudData.checkinDates) ? cloudData.checkinDates : appState.checkinDates,
+                        vocab: Array.isArray(cloudData.vocab) ? cloudData.vocab : appState.vocab,
+                        history: Array.isArray(cloudData.history) ? cloudData.history : appState.history,
+                        apiKey: localApiKey
+                    };
+                    // Cache cloud data back to LocalStorage without triggering a redundant write
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                    // Close onboarding modal if account is already onboarded
+                    if (appState.onboarded) {
+                        const modal = document.getElementById('onboarding-modal');
+                        modal?.classList.add('hidden');
+                        modal?.classList.remove('flex');
+                    }
+
+                    renderDashboard();
+                    renderVocabBank();
+                    renderHistory();
+                    renderSettings();
+                    setSyncBadge('synced', 'Đã đồng bộ');
+                } else {
+                    // First-time sign-in: upload current local progress to Firestore
+                    await pushToCloud(false);
+                }
+            } catch (err) {
+                console.error('Firestore pull error:', err);
+                setSyncBadge('error', 'Dùng bản offline');
+            }
+        }
+
+        // Debounced auto-sync called from saveState()
+        window.scheduleCloudSync = function () {
+            if (!currentUser) return;
+            clearTimeout(syncTimer);
+            setSyncBadge('syncing', 'Chờ đồng bộ...');
+            syncTimer = setTimeout(() => {
+                pushToCloud(false);
+            }, 600);
+        };
+
+        window.forceCloudSync = function () {
+            if (!currentUser) {
+                showToast('Vui lòng đăng nhập Google trước khi đồng bộ.', 'info');
+                return;
+            }
+            pushToCloud(true);
+        };
+
+        window.signInWithGoogle = async function () {
+            try {
+                const res = await signInWithPopup(fbAuth, googleProvider);
+                showToast(`Xin chào ${res.user.displayName || 'bạn'}! Đang đồng bộ dữ liệu...`);
+            } catch (err) {
+                console.error('Google sign-in error:', err);
+                if (err?.code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || '(file cục bộ)';
+                    showToast(`Domain "${host}" chưa được cấp phép. Hãy thêm vào Firebase → Authentication → Settings → Authorized domains.`, 'error');
+                } else {
+                    showToast('Đăng nhập Google không thành công. Vui lòng thử lại.', 'error');
+                }
+            }
+        };
+
+        window.signOutGoogle = async function () {
+            try {
+                await signOut(fbAuth);
+                showToast('Đã đăng xuất. Dữ liệu vẫn được giữ lại trên trình duyệt này.', 'info');
+            } catch (err) {
+                console.error('Sign-out error:', err);
+                showToast('Không thể đăng xuất lúc này.', 'error');
+            }
+        };
+
+        onAuthStateChanged(fbAuth, async (user) => {
+            currentUser = user;
+            updateAuthUI(user);
+            if (user) {
+                await pullFromCloud(user);
             }
         });
     </script>

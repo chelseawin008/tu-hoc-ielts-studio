@@ -145,8 +145,11 @@
             <!-- Modal Body -->
             <div id="hm-body" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
             <!-- Modal Footer -->
-            <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50 flex justify-end">
-                <button onclick="closeHistoryModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Đóng</button>
+            <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
+                <button id="hm-reopen-btn" onclick="reopenHistoryTopic()" class="hidden px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-pen-to-square mr-1.5"></i>Mở lại trong phòng luyện
+                </button>
+                <button onclick="closeHistoryModal()" class="ml-auto px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Đóng</button>
             </div>
         </div>
     </div>
@@ -3136,8 +3139,8 @@
 
             if (!res) {
                 html += `
-                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                        <i class="fa-solid fa-circle-info mr-1.5"></i>Bài này được lưu từ phiên bản cũ nên chỉ có đoạn trích ngắn. Từ các bài phân tích mới về sau, toàn bộ điểm tiêu chí, lỗi sửa, từ vựng và bài mẫu đều sẽ được lưu đầy đủ tại đây!
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
+                        <i class="fa-solid fa-circle-info mr-1.5"></i>Bài này được lưu từ phiên bản cũ nên trình duyệt/Firestore chỉ còn đoạn trích ngắn (120 ký tự), không thể tự khôi phục phần còn lại. Từ các bài phân tích mới về sau, toàn bộ bài làm gốc, điểm 4 tiêu chí, lỗi sửa, từ vựng IPA và 4 mức bài mẫu đều sẽ được lưu đầy đủ tại đây!
                     </div>
                 `;
             } else {
@@ -3175,6 +3178,41 @@
                     `;
                 }
 
+                if (Array.isArray(res.suggestedVocab) && res.suggestedVocab.length > 0) {
+                    html += `
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-book-open text-purple-500 mr-1.5"></i>Từ vựng gợi ý để sửa (IPA & Phát âm)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                ${res.suggestedVocab.map(v => {
+                                    const saved = isWordSaved(v.word);
+                                    const btnCls = saved
+                                        ? 'px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-700 text-xs font-bold shrink-0 cursor-default'
+                                        : 'px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold shrink-0';
+                                    const btnHtml = saved
+                                        ? '<i class="fa-solid fa-check mr-1 text-emerald-600"></i>Đã lưu'
+                                        : '+ Lưu';
+                                    return `
+                                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="font-bold text-indigo-700 text-xs">${escapeHtml(v.word)}</span>
+                                                    ${v.pos ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-semibold text-[10px]">${escapeHtml(v.pos)}</span>` : ''}
+                                                </div>
+                                                ${v.ipa ? `<div class="font-mono text-[11px] text-slate-500 mt-0.5">${escapeHtml(v.ipa)}</div>` : ''}
+                                                <div class="text-xs text-slate-700 mt-1">${escapeHtml(v.meaning || '')}</div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button onclick="speakText('${escapeJs(v.word)}', 0.9)" title="Nghe phát âm" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs"><i class="fa-solid fa-volume-high"></i></button>
+                                                <button data-save-word="${escapeHtml(v.word)}" data-save-style="card" onclick="handleSuggestedVocabSave(this, '${escapeJs(v.word)}', '${escapeJs(v.meaning || '')}', '${escapeJs(v.example || '')}', '${escapeJs(v.ipa || '')}', '${escapeJs(v.pos || '')}')" class="${btnCls}">${btnHtml}</button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
                 if (res.corrected) {
                     html += `
                         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
@@ -3190,6 +3228,38 @@
                             ${res.correctedVi ? `<div id="hm-corrected-vi" class="hidden pt-2 border-t border-emerald-200/70 text-xs text-emerald-900 whitespace-pre-line leading-relaxed italic">${escapeHtml(res.correctedVi)}</div>` : ''}
                         </div>
                     `;
+                }
+
+                if (res.samples) {
+                    const bands = [
+                        { key: 'starter', label: 'Band 2.0–3.5' },
+                        { key: 'basic', label: 'Band 4.5–5.0' },
+                        { key: 'mid', label: 'Band 6.0' },
+                        { key: 'high', label: 'Band 7.0–7.5' }
+                    ];
+                    const availableBands = bands.filter(b => res.samples[b.key]);
+                    if (availableBands.length > 0) {
+                        html += `
+                            <div class="space-y-2">
+                                <div class="text-[11px] font-bold text-slate-500 uppercase">Đáp án gợi ý theo Band</div>
+                                <div class="space-y-2.5">
+                                    ${availableBands.map(b => `
+                                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">${b.label}</span>
+                                                <div class="flex items-center gap-2">
+                                                    <button onclick="speakText('${escapeJs(res.samples[b.key])}', 1.0)" class="text-[11px] font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
+                                                    ${res.samplesVi?.[b.key] ? `<button onclick="toggleTranslation('hm-sample-vi-${b.key}', this)" class="text-[11px] font-bold text-slate-600 hover:text-indigo-600 hover:underline"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>` : ''}
+                                                </div>
+                                            </div>
+                                            <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(res.samples[b.key])}</p>
+                                            ${res.samplesVi?.[b.key] ? `<div id="hm-sample-vi-${b.key}" class="hidden pt-1.5 border-t border-slate-200 text-xs text-slate-600 whitespace-pre-line leading-relaxed italic">${escapeHtml(res.samplesVi[b.key])}</div>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
                 }
 
                 if (Array.isArray(res.upgradeVocab) && res.upgradeVocab.length > 0) {
@@ -3213,10 +3283,46 @@
                 }
             }
 
+            window._currentHistoryIdx = idx;
+            const reopenBtn = document.getElementById('hm-reopen-btn');
+            if (reopenBtn) reopenBtn.classList.remove('hidden');
+
             body.innerHTML = html;
             const modal = document.getElementById('history-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function reopenHistoryTopic() {
+            const h = appState.history[window._currentHistoryIdx];
+            if (!h) return;
+            closeHistoryModal();
+            if (h.type === 'Writing') {
+                const match = WRITING_SEED.find(t => h.title.includes(t.title));
+                if (match) {
+                    openWritingTopicById(match.id);
+                    if (h.userText) {
+                        document.getElementById('wrt-user-text').value = h.userText;
+                        updateWordCount();
+                    }
+                    return;
+                }
+                switchTab('writing');
+                setWritingMode('custom');
+                document.getElementById('wrt-custom-title').value = h.title || '';
+                document.getElementById('wrt-custom-prompt').value = h.prompt || '';
+            } else {
+                const match = SPEAKING_SEED.find(t => h.title.includes(t.title));
+                if (match) {
+                    openSpeakingTopicById(match.id);
+                    if (h.userText) document.getElementById('spk-user-text').value = h.userText;
+                    return;
+                }
+                switchTab('speaking');
+                setSpeakingMode('custom');
+                document.getElementById('spk-custom-title').value = h.title || '';
+                document.getElementById('spk-custom-prompt').value = h.prompt || '';
+            }
         }
 
         function closeHistoryModal() {
@@ -3343,6 +3449,197 @@
             }
 
             switchTab('dashboard');
+        });
+    </script>
+
+    <!-- ==================== FIREBASE AUTH & CLOUD FIRESTORE SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCpvoxJG-Q81hBsHHb1DK7hEkwWj-e0F2k",
+            authDomain: "ielts-studio-sync.firebaseapp.com",
+            projectId: "ielts-studio-sync",
+            storageBucket: "ielts-studio-sync.firebasestorage.app",
+            messagingSenderId: "527785263281",
+            appId: "1:527785263281:web:0d94cb938c323e0eeee290"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let syncTimer = null;
+
+        function setSyncBadge(text, colorClass = 'text-emerald-600') {
+            const el = document.getElementById('cloud-sync-status');
+            if (!el) return;
+            el.className = `text-[10px] font-semibold flex items-center gap-1 ${colorClass}`;
+            el.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>${text}</span>`;
+        }
+
+        function updateAuthUI(user) {
+            const sbOut = document.getElementById('sidebar-auth-logged-out');
+            const sbIn = document.getElementById('sidebar-auth-logged-in');
+            const sbAvatar = document.getElementById('sidebar-user-avatar');
+            const sbName = document.getElementById('sidebar-user-name');
+
+            const setSignIn = document.getElementById('settings-btn-signin');
+            const setSync = document.getElementById('settings-btn-sync-now');
+            const setSignOut = document.getElementById('settings-btn-signout');
+            const setDesc = document.getElementById('settings-auth-desc');
+
+            if (user) {
+                sbOut?.classList.add('hidden');
+                sbIn?.classList.remove('hidden');
+                if (sbAvatar) sbAvatar.src = user.photoURL || 'https://placehold.co/32x32/4f46e5/ffffff?text=U';
+                if (sbName) sbName.textContent = user.displayName || user.email || 'Người dùng';
+
+                setSignIn?.classList.add('hidden');
+                setSync?.classList.remove('hidden');
+                setSignOut?.classList.remove('hidden');
+                if (setDesc) {
+                    setDesc.innerHTML = `Đang đồng bộ với tài khoản <strong>${user.email || user.displayName}</strong>. Mọi thay đổi về Band, Streak, Lịch sử, Từ vựng, Giọng đọc TTS và Gemini API Key đều tự động lưu lên <code>users/${user.uid}</code>.`;
+                }
+            } else {
+                sbOut?.classList.remove('hidden');
+                sbIn?.classList.add('hidden');
+
+                setSignIn?.classList.remove('hidden');
+                setSync?.classList.add('hidden');
+                setSignOut?.classList.add('hidden');
+                if (setDesc) {
+                    setDesc.innerHTML = `Đăng nhập bằng Google để tự động lưu và đồng bộ <strong>Band mục tiêu, Streak, Lịch sử bài làm & Sổ từ vựng</strong> giữa Laptop và Điện thoại (LocalStorage vẫn được giữ làm bộ nhớ đệm offline).`;
+                }
+            }
+        }
+
+        function getSyncPayload() {
+            return {
+                onboarded: Boolean(appState.onboarded),
+                currentBand: String(appState.currentBand || '4.5'),
+                targetBand: String(appState.targetBand || '6.5'),
+                ttsVoice: String(appState.ttsVoice || 'en-GB-male'),
+                geminiApiKey: String(appState.apiKey || ''),
+                streak: Number(appState.streak || 0),
+                checkinDates: Array.isArray(appState.checkinDates) ? appState.checkinDates : [],
+                vocab: Array.isArray(appState.vocab) ? appState.vocab : [],
+                history: Array.isArray(appState.history) ? appState.history : [],
+                updatedAt: new Date().toISOString()
+            };
+        }
+
+        async function pushToCloud() {
+            if (!currentUser) return;
+            try {
+                setSyncBadge('Đang đồng bộ...', 'text-indigo-600');
+                const userRef = doc(fbDb, 'users', currentUser.uid);
+                await setDoc(userRef, getSyncPayload(), { merge: true });
+                setSyncBadge('Đã đồng bộ', 'text-emerald-600');
+            } catch (err) {
+                console.error('Firestore push error:', err);
+                setSyncBadge('Lỗi đồng bộ', 'text-rose-600');
+            }
+        }
+
+        async function pullFromCloud(uid) {
+            try {
+                setSyncBadge('Đang tải dữ liệu...', 'text-indigo-600');
+                const userRef = doc(fbDb, 'users', uid);
+                const snap = await getDoc(userRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    appState.onboarded = Boolean(data.onboarded ?? appState.onboarded);
+                    appState.currentBand = data.currentBand ?? appState.currentBand;
+                    appState.targetBand = data.targetBand ?? appState.targetBand;
+                    appState.ttsVoice = data.ttsVoice ?? appState.ttsVoice;
+                    if (typeof data.geminiApiKey === 'string') {
+                        appState.apiKey = data.geminiApiKey;
+                    }
+                    appState.streak = typeof data.streak === 'number' ? data.streak : appState.streak;
+                    if (Array.isArray(data.checkinDates)) appState.checkinDates = data.checkinDates;
+                    if (Array.isArray(data.vocab)) appState.vocab = data.vocab;
+                    if (Array.isArray(data.history)) appState.history = data.history;
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderDashboard();
+                    renderVocabBank();
+                    renderHistory();
+                    renderSettings();
+                    updateAiStatusUI();
+                    setSyncBadge('Đã đồng bộ', 'text-emerald-600');
+                } else {
+                    await pushToCloud();
+                }
+            } catch (err) {
+                console.error('Firestore pull error:', err);
+                setSyncBadge('Dùng bộ nhớ offline', 'text-amber-600');
+            }
+        }
+
+        window.scheduleCloudSync = function () {
+            if (!currentUser) return;
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => {
+                pushToCloud();
+            }, 600);
+        };
+
+        window.forceCloudSync = async function () {
+            if (!currentUser) {
+                showToast('Vui lòng đăng nhập Google trước khi đồng bộ.', 'info');
+                return;
+            }
+            await pushToCloud();
+            showToast('Đã đồng bộ dữ liệu lên Cloud Firestore!');
+        };
+
+        window.signInWithGoogle = async function () {
+            try {
+                await signInWithPopup(fbAuth, googleProvider);
+                showToast('Đăng nhập Google thành công!');
+            } catch (err) {
+                console.error('Google Sign-In error:', err);
+                if (err.code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || 'domain hiện tại';
+                    showToast(`Tên miền "${host}" chưa được cấp phép trong Firebase Console → Authentication → Settings → Authorized domains.`, 'error');
+                } else if (err.code === 'auth/popup-blocked') {
+                    showToast('Trình duyệt đã chặn cửa sổ đăng nhập (Popup). Hãy cho phép Popup rồi thử lại.', 'error');
+                } else if (err.code !== 'auth/popup-closed-by-user') {
+                    showToast(`Lỗi đăng nhập: ${err.message || err.code}`, 'error');
+                }
+            }
+        };
+
+        window.signOutGoogle = async function () {
+            try {
+                clearTimeout(syncTimer);
+                syncTimer = null;
+                await signOut(fbAuth);
+                localStorage.removeItem(STORAGE_KEY);
+                appState = structuredClone(DEFAULT_STATE);
+                renderDashboard();
+                renderVocabBank();
+                renderHistory();
+                renderSettings();
+                updateAiStatusUI();
+                showToast('Đã đăng xuất và đưa dữ liệu cục bộ về mặc định.', 'info');
+            } catch (err) {
+                console.error('Sign-Out error:', err);
+                showToast('Không thể đăng xuất lúc này.', 'error');
+            }
+        };
+
+        onAuthStateChanged(fbAuth, async (user) => {
+            currentUser = user;
+            updateAuthUI(user);
+            if (user) {
+                await pullFromCloud(user.uid);
+            }
         });
     </script>
 </body>

@@ -125,6 +125,32 @@
     <!-- ==================== CUSTOM TOAST CONTAINER ==================== -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- ==================== HISTORY DETAIL MODAL ==================== -->
+    <div id="history-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="if(event.target===this) closeHistoryModal()">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col animate-fade-in border border-slate-100 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/70">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="hm-type-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Speaking</span>
+                        <span id="hm-date" class="text-xs text-slate-400">2026-12-25</span>
+                        <span id="hm-band" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">Band 5.0</span>
+                    </div>
+                    <h3 id="hm-title" class="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">Tiêu đề bài làm</h3>
+                </div>
+                <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition" title="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div id="hm-body" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50 flex justify-end">
+                <button onclick="closeHistoryModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Đóng</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MAIN APP LAYOUT ==================== -->
     <div class="min-h-screen flex">
 
@@ -526,28 +552,41 @@
                                     <h4 class="font-extrabold text-slate-900 text-lg">Kết quả phân tích</h4>
                                     <span id="spk-res-band" class="px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">Ước tính Band 5.0</span>
                                 </div>
+                                <!-- Detailed IELTS Criteria Scoring -->
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-clipboard-check text-indigo-500 mr-1.5"></i>Chấm điểm chi tiết theo tiêu chí IELTS</div>
+                                    <div id="spk-res-criteria" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                                </div>
                                 <div>
                                     <div class="text-xs font-bold text-slate-500 uppercase mb-2">Lỗi cần sửa & Giải thích</div>
                                     <div id="spk-res-errors" class="space-y-2 text-sm"></div>
+                                </div>
+                                <!-- Suggested Vocab with IPA & Pronunciation -->
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-book-open text-purple-500 mr-1.5"></i>Từ vựng gợi ý để sửa (IPA & Phát âm)</div>
+                                    <div id="spk-res-suggested-vocab" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                                 </div>
                                 <div>
                                     <div class="text-xs font-bold text-slate-500 uppercase mb-2">Cụm từ nâng band (bấm để lưu)</div>
                                     <div id="spk-res-vocab" class="flex flex-wrap gap-2"></div>
                                 </div>
                                 <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                                    <div class="flex items-center justify-between">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-xs font-bold text-emerald-800 uppercase">Bài sửa hoàn chỉnh</span>
-                                        <div class="flex gap-2">
+                                        <div class="flex gap-1.5">
+                                            <button onclick="toggleTranslation('spk-res-corrected-vi', this)" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>
                                             <button onclick="speakText(document.getElementById('spk-res-corrected').textContent, getTtsRate('spk'))" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
                                             <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-stop"></i></button>
                                         </div>
                                     </div>
                                     <p id="spk-res-corrected" class="text-sm text-emerald-950 leading-relaxed"></p>
+                                    <div id="spk-res-corrected-vi" class="hidden pt-2 border-t border-emerald-200/70 text-xs text-emerald-900 leading-relaxed italic"></div>
                                 </div>
                                 <div class="space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-xs font-bold text-slate-500 uppercase">Đáp án gợi ý theo Band</span>
-                                        <div class="flex gap-1.5">
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button data-sband="starter" onclick="switchSpeakingSampleBand('starter')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">2.0–3.5</button>
                                             <button data-sband="basic" onclick="switchSpeakingSampleBand('basic')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">4.5–5.0</button>
                                             <button data-sband="mid" onclick="switchSpeakingSampleBand('mid')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">6.0</button>
                                             <button data-sband="high" onclick="switchSpeakingSampleBand('high')" class="spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">7.0–7.5</button>
@@ -555,7 +594,11 @@
                                     </div>
                                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                                         <p id="spk-sample-text" class="text-sm text-slate-800 leading-relaxed"></p>
-                                        <button onclick="speakText(document.getElementById('spk-sample-text').textContent, getTtsRate('spk'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
+                                        <div id="spk-sample-vi" class="hidden pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed italic"></div>
+                                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                                            <button onclick="speakText(document.getElementById('spk-sample-text').textContent, getTtsRate('spk'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
+                                            <button onclick="toggleTranslation('spk-sample-vi', this)" class="text-xs font-bold text-slate-600 hover:text-indigo-600 hover:underline"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -714,22 +757,41 @@
                                     <h4 class="font-extrabold text-slate-900 text-lg">Kết quả phân tích & Sửa bài</h4>
                                     <span id="wrt-res-band" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">Ước tính Band 5.0</span>
                                 </div>
-                                <div id="wrt-res-errors" class="space-y-2 text-sm"></div>
-                                <div id="wrt-res-vocab" class="flex flex-wrap gap-2"></div>
+                                <!-- Detailed IELTS Criteria Scoring -->
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-clipboard-check text-emerald-600 mr-1.5"></i>Chấm điểm chi tiết theo tiêu chí IELTS</div>
+                                    <div id="wrt-res-criteria" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2">Lỗi cần sửa & Giải thích</div>
+                                    <div id="wrt-res-errors" class="space-y-2 text-sm"></div>
+                                </div>
+                                <!-- Suggested Vocab with IPA & Pronunciation -->
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-book-open text-purple-500 mr-1.5"></i>Từ vựng gợi ý để sửa (IPA & Phát âm)</div>
+                                    <div id="wrt-res-suggested-vocab" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 uppercase mb-2">Cụm từ nâng band (bấm để lưu)</div>
+                                    <div id="wrt-res-vocab" class="flex flex-wrap gap-2"></div>
+                                </div>
                                 <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                                    <div class="flex items-center justify-between">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="text-xs font-bold text-emerald-800 uppercase">Bài viết sửa hoàn chỉnh</span>
-                                        <div class="flex gap-2">
+                                        <div class="flex gap-1.5">
+                                            <button onclick="toggleTranslation('wrt-res-corrected-vi', this)" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>
                                             <button onclick="speakText(document.getElementById('wrt-res-corrected').textContent, getTtsRate('wrt'))" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
                                             <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-stop"></i></button>
                                         </div>
                                     </div>
                                     <p id="wrt-res-corrected" class="text-sm text-emerald-950 whitespace-pre-line leading-relaxed"></p>
+                                    <div id="wrt-res-corrected-vi" class="hidden pt-2 border-t border-emerald-200/70 text-xs text-emerald-900 whitespace-pre-line leading-relaxed italic"></div>
                                 </div>
                                 <div class="space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="text-xs font-bold text-slate-500 uppercase">Bài mẫu theo Band</span>
-                                        <div class="flex gap-1.5">
+                                        <span class="text-xs font-bold text-slate-500 uppercase">Đáp án gợi ý theo Band</span>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button data-wband="starter" onclick="switchWritingSampleBand('starter')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">2.0–3.5</button>
                                             <button data-wband="basic" onclick="switchWritingSampleBand('basic')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">4.5–5.0</button>
                                             <button data-wband="mid" onclick="switchWritingSampleBand('mid')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">6.0</button>
                                             <button data-wband="high" onclick="switchWritingSampleBand('high')" class="wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">7.0–7.5</button>
@@ -737,7 +799,11 @@
                                     </div>
                                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                                         <p id="wrt-sample-text" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></p>
-                                        <button onclick="speakText(document.getElementById('wrt-sample-text').textContent, getTtsRate('wrt'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
+                                        <div id="wrt-sample-vi" class="hidden pt-2 border-t border-slate-200 text-xs text-slate-600 whitespace-pre-line leading-relaxed italic"></div>
+                                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                                            <button onclick="speakText(document.getElementById('wrt-sample-text').textContent, getTtsRate('wrt'))" class="text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe bài mẫu này</button>
+                                            <button onclick="toggleTranslation('wrt-sample-vi', this)" class="text-xs font-bold text-slate-600 hover:text-indigo-600 hover:underline"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -877,6 +943,28 @@
                             <div class="flex gap-2">
                                 <button onclick="saveApiKey()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">Lưu API Key</button>
                                 <button onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Xóa Key</button>
+                            </div>
+                        </div>
+
+                        <!-- TTS Voice Selection -->
+                        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div class="flex-1 space-y-2">
+                                <h3 class="font-bold text-slate-900"><i class="fa-solid fa-volume-high text-indigo-600 mr-2"></i>Giọng đọc (Text-to-Speech)</h3>
+                                <p class="text-xs text-slate-500">Chọn giọng đọc tiếng Anh ưa thích (hệ thống tự lọc giọng trình duyệt và giảm nhẹ cao độ <code>pitch</code> cho giọng Nam trầm).</p>
+                                <select id="set-tts-voice" class="w-full sm:max-w-md rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-indigo-500">
+                                    <option value="en-GB-male">Anh–Anh (en-GB) – Nam trầm</option>
+                                    <option value="en-GB-female">Anh–Anh (en-GB) – Nữ</option>
+                                    <option value="en-US-male">Anh–Mỹ (en-US) – Nam trầm</option>
+                                    <option value="en-US-female">Anh–Mỹ (en-US) – Nữ</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="speakText('Hello! This is your selected IELTS Studio voice. Keep practicing every day!', 0.95)" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold transition">
+                                    <i class="fa-solid fa-play mr-1.5"></i>Nghe thử
+                                </button>
+                                <button onclick="saveTtsVoiceSetting()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+                                    Lưu giọng đọc
+                                </button>
                             </div>
                         </div>
 
@@ -1472,6 +1560,7 @@
             onboarded: false,
             currentBand: '4.5',
             targetBand: '6.5',
+            ttsVoice: 'en-GB-male',
             apiKey: '',
             streak: 0,
             checkinDates: [], // ['YYYY-MM-DD']
@@ -1540,7 +1629,8 @@
 
         function getTierInfo(band) {
             const b = parseFloat(band);
-            if (b <= 5.0) return { key: 'basic', label: 'Cơ bản (0–5.0)' };
+            if (b <= 3.5) return { key: 'starter', label: 'Mới bắt đầu (0–3.5)' };
+            if (b <= 5.0) return { key: 'basic', label: 'Cơ bản (4.0–5.0)' };
             if (b <= 6.0) return { key: 'mid', label: 'Trung cấp (5.5–6.0)' };
             return { key: 'high', label: 'Nâng cao (6.5–7.5)' };
         }
@@ -1596,6 +1686,27 @@
             return el ? parseFloat(el.value) : 1.0;
         }
 
+        function resolvePreferredVoice(profileKey) {
+            const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+            const isUS = profileKey.startsWith('en-US');
+            const isMale = profileKey.endsWith('male');
+            const langPrefix = isUS ? 'en-US' : 'en-GB';
+
+            const langMatches = voices.filter(v => (v.lang || '').replace('_', '-').startsWith(langPrefix));
+            const pool = langMatches.length ? langMatches : voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+
+            const maleHints = /(male|daniel|george|oliver|arthur|david|mark|alex|fred|thomas|guy|ryan|matthew|andrew|christopher|eric|brian|roger|liam|aaron|gordon)/i;
+            const femaleHints = /(female|serena|martha|libby|sonia|kate|samantha|victoria|zira|aria|jenny|ava|emma|allison|susan|karen|moira|tessa|hazel)/i;
+
+            let selected = null;
+            if (isMale) {
+                selected = pool.find(v => maleHints.test(v.name)) || pool.find(v => !femaleHints.test(v.name)) || pool[0] || null;
+            } else {
+                selected = pool.find(v => femaleHints.test(v.name)) || pool.find(v => !maleHints.test(v.name)) || pool[0] || null;
+            }
+            return { voice: selected, lang: langPrefix, pitch: isMale ? 0.82 : 1.0 };
+        }
+
         function speakText(text, rate = 1.0) {
             if (!('speechSynthesis' in window)) {
                 showToast('Trình duyệt không hỗ trợ Text-to-Speech.', 'error');
@@ -1603,7 +1714,10 @@
             }
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'en-GB';
+            const pref = resolvePreferredVoice(appState.ttsVoice || 'en-GB-male');
+            if (pref.voice) utter.voice = pref.voice;
+            utter.lang = pref.lang;
+            utter.pitch = pref.pitch;
             utter.rate = rate;
             window.speechSynthesis.speak(utter);
             showToast('Đang đọc tiếng Anh...', 'info');
@@ -1611,6 +1725,170 @@
 
         function stopSpeech() {
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        /* =========================================================
+           HELPERS FOR SAVED STATE, TRANSLATION, CRITERIA & VOCAB
+           ========================================================= */
+        function isWordSaved(word) {
+            return appState.vocab.some(v => v.word.toLowerCase() === String(word || '').trim().toLowerCase());
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+        }
+
+        function toggleTranslation(elId, btn) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const willShow = el.classList.contains('hidden');
+            el.classList.toggle('hidden', !willShow);
+            if (btn) {
+                btn.innerHTML = willShow
+                    ? '<i class="fa-solid fa-eye-slash mr-1"></i>Ẩn bản dịch'
+                    : '<i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt';
+            }
+        }
+
+        function handleUpgradePillClick(btn, word, meaning, example = '', ipa = '', pos = '') {
+            if (isWordSaved(word)) {
+                showToast(`"${word}" đã được lưu trong sổ từ vựng.`, 'info');
+                return;
+            }
+            saveVocabItem(word, meaning, example, ipa, pos);
+            if (btn) {
+                btn.className = 'px-3 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold transition cursor-default';
+                btn.innerHTML = `<i class="fa-solid fa-check mr-1 text-emerald-600"></i>${word} <span class="text-[10px] opacity-80">(Đã lưu)</span>`;
+            }
+            refreshResultSaveButtons();
+        }
+
+        function handleSuggestedVocabSave(btn, word, meaning, example = '', ipa = '', pos = '') {
+            if (isWordSaved(word)) {
+                showToast(`"${word}" đã được lưu trong sổ từ vựng.`, 'info');
+                return;
+            }
+            saveVocabItem(word, meaning, example, ipa, pos);
+            if (btn) {
+                btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-700 text-xs font-bold shrink-0 cursor-default';
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1 text-emerald-600"></i>Đã lưu';
+            }
+            refreshResultSaveButtons();
+        }
+
+        function refreshResultSaveButtons() {
+            document.querySelectorAll('[data-save-word]').forEach(btn => {
+                const w = btn.dataset.saveWord;
+                if (!isWordSaved(w)) return;
+                if (btn.dataset.saveStyle === 'pill') {
+                    btn.className = 'px-3 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold transition cursor-default';
+                    btn.innerHTML = `<i class="fa-solid fa-check mr-1 text-emerald-600"></i>${w} <span class="text-[10px] opacity-80">(Đã lưu)</span>`;
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-700 text-xs font-bold shrink-0 cursor-default';
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-1 text-emerald-600"></i>Đã lưu';
+                }
+            });
+        }
+
+        function renderUpgradeVocabPills(containerId, words, label) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            box.innerHTML = (words || []).map(w => {
+                const saved = isWordSaved(w);
+                const cls = saved
+                    ? 'px-3 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold transition cursor-default'
+                    : 'px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition';
+                const inner = saved
+                    ? `<i class="fa-solid fa-check mr-1 text-emerald-600"></i>${w} <span class="text-[10px] opacity-80">(Đã lưu)</span>`
+                    : `+ ${w}`;
+                return `<button data-save-word="${w.replace(/"/g, '&quot;')}" data-save-style="pill" onclick="handleUpgradePillClick(this, '${escapeJs(w)}', '${escapeJs(label)}', '')" class="${cls}">${inner}</button>`;
+            }).join('');
+        }
+
+        function renderSuggestedVocabList(containerId, list) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const items = Array.isArray(list) ? list : [];
+            if (items.length === 0) {
+                box.innerHTML = '<div class="col-span-full text-xs text-slate-400">Chưa có từ vựng gợi ý bổ sung.</div>';
+                return;
+            }
+            box.innerHTML = items.map(v => {
+                const saved = isWordSaved(v.word);
+                const btnCls = saved
+                    ? 'px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-700 text-xs font-bold shrink-0 cursor-default'
+                    : 'px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold shrink-0';
+                const btnHtml = saved
+                    ? '<i class="fa-solid fa-check mr-1 text-emerald-600"></i>Đã lưu'
+                    : '+ Lưu';
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-bold text-indigo-700 text-xs">${v.word}</span>
+                                ${v.pos ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-semibold text-[10px]">${v.pos}</span>` : ''}
+                            </div>
+                            ${v.ipa ? `<div class="font-mono text-[11px] text-slate-500 mt-0.5">${v.ipa}</div>` : ''}
+                            <div class="text-xs text-slate-700 mt-1">${v.meaning || ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="speakText('${escapeJs(v.word)}', 0.9)" title="Nghe phát âm" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs"><i class="fa-solid fa-volume-high"></i></button>
+                            <button data-save-word="${v.word.replace(/"/g, '&quot;')}" data-save-style="card" onclick="handleSuggestedVocabSave(this, '${escapeJs(v.word)}', '${escapeJs(v.meaning || '')}', '${escapeJs(v.example || '')}', '${escapeJs(v.ipa || '')}', '${escapeJs(v.pos || '')}')" class="${btnCls}">${btnHtml}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCriteriaGrid(containerId, criteriaList) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            box.innerHTML = (criteriaList || []).map(c => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">${c.name}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold shrink-0">${c.score}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">${c.comment}</p>
+                </div>
+            `).join('');
+        }
+
+        function buildDefaultCriteria(type, bandStr) {
+            const b = parseFloat(bandStr) || 5.0;
+            const s = (offset = 0) => Math.min(7.5, Math.max(2.0, b + offset)).toFixed(1);
+            if (type === 'Speaking') {
+                return [
+                    { name: 'Fluency & Coherence (Độ trôi chảy & mạch lạc)', score: s(0), comment: 'Ý trả lời rõ ràng, tuy nhiên nên kéo dài câu theo công thức Answer → Reason → Example và thêm từ nối tự nhiên (actually, moreover, as a result).' },
+                    { name: 'Lexical Resource (Vốn từ vựng)', score: s(-0.5), comment: 'Có thể hạn chế lặp từ đơn giản (good, nice, very) và thay bằng collocation tự nhiên để nâng điểm.' },
+                    { name: 'Grammatical Range & Accuracy (Ngữ pháp)', score: s(0), comment: 'Cần kiểm tra kỹ chia động từ số ít/nhiều, thì động từ và kết hợp thêm câu phức (which, because, although).' },
+                    { name: 'Pronunciation (Phát âm)', score: s(0), comment: 'Lưu ý bật rõ âm cuối (-s, -ed, -t), nhấn trọng âm từ khóa và giữ ngữ điệu lên xuống tự nhiên khi nói.' }
+                ];
+            }
+            return [
+                { name: 'Task Response / Achievement (TR/TA)', score: s(0), comment: 'Đã bám sát chủ đề; hãy đảm bảo trả lời đủ ý, có Overview (Task 1) hoặc quan điểm rõ ràng (Task 2) và đạt đủ số từ tối thiểu.' },
+                { name: 'Coherence & Cohesion (CC)', score: s(0), comment: 'Nên chia đoạn rõ ràng (Intro – Body 1 – Body 2 – Conclusion) và dùng liên từ mạch lạc (Overall, However, Furthermore).' },
+                { name: 'Lexical Resource (LR)', score: s(-0.5), comment: 'Tránh lặp lại từ cơ bản và lỗi chính tả nhỏ; ưu tiên paraphrase đề bài và bổ sung từ vựng học thuật.' },
+                { name: 'Grammatical Range & Accuracy (GR)', score: s(0), comment: 'Kiểm tra dấu câu, mạo từ (a/an/the), chia thì và đa dạng hóa cấu trúc câu đơn/phức/bị động.' }
+            ];
+        }
+
+        function getStarterSampleFallback(type, title) {
+            if (type === 'Speaking') {
+                return {
+                    en: `I like this topic (${title}). It is good and easy for me. I do it every day with my family or friends.`,
+                    vi: `Tôi thích chủ đề này (${title}). Nó hay và dễ đối với tôi. Tôi làm điều đó mỗi ngày cùng gia đình hoặc bạn bè.`
+                };
+            }
+            return {
+                en: `Today, this topic is very important. Many people talk about it. It has good points and some problems. We need to think carefully about it.`,
+                vi: `Ngày nay, chủ đề này rất quan trọng. Nhiều người nói về nó. Nó có những điểm tốt và một số vấn đề. Chúng ta cần suy nghĩ kỹ về nó.`
+            };
+        }
+
+        function getStarterSampleForTopic(topic, type) {
+            if (topic?.samples?.starter) return topic.samples.starter;
+            return getStarterSampleFallback(type, topic?.title || '').en;
         }
 
         /* =========================================================
@@ -1758,8 +2036,8 @@
             if (appState.history.length === 0) {
                 recentEl.innerHTML = `<div class="text-sm text-slate-400 text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Chưa có bài luyện nào. Bấm "Luyện nhanh hôm nay" để bắt đầu!</div>`;
             } else {
-                recentEl.innerHTML = appState.history.slice(0, 4).map(h => `
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                recentEl.innerHTML = appState.history.slice(0, 4).map((h, idx) => `
+                    <div onclick="openHistoryDetail(${idx})" class="cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-indigo-300 hover:bg-indigo-50/40 transition">
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-slate-800 truncate">${h.title}</div>
                             <div class="text-xs text-slate-500">${h.type} • ${h.date}</div>
@@ -2143,7 +2421,16 @@
             let result = null;
             if (appState.apiKey?.trim()) {
                 try {
-                    const sys = `You are an expert IELTS Speaking examiner and Vietnamese tutor. Respond ONLY with valid JSON containing keys: band (string like "5.5"), errors (array of {wrong, fix, reason} in Vietnamese for reason), upgradeVocab (array of short English phrases), corrected (string English), samples ({basic, mid, high} strings in English).`;
+                    const sys = `You are an expert IELTS Speaking examiner and Vietnamese tutor. Respond ONLY with valid JSON containing keys:
+- band (string like "5.5")
+- criteria (array of 4 objects for Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation; each {name, score, comment} with comment in Vietnamese)
+- errors (array of {wrong, fix, reason} with reason in Vietnamese)
+- suggestedVocab (array of 4 objects {word, pos, ipa, meaning} with meaning in Vietnamese)
+- upgradeVocab (array of 3-5 short English phrases)
+- corrected (string improved English answer)
+- correctedVi (string accurate Vietnamese translation of corrected)
+- samples ({starter, basic, mid, high} English answers for bands 2.0-3.5, 4.5-5.0, 6.0, 7.0-7.5)
+- samplesVi ({starter, basic, mid, high} Vietnamese translations matching each sample).`;
                     const prompt = `Part: ${currentSpeakingTopic.part}\nQuestion: ${currentSpeakingTopic.prompt}\nStudent answer: ${userText}\nTarget band: ${appState.targetBand}`;
                     result = await callGeminiAPI(prompt, sys, true);
                 } catch {
@@ -2152,12 +2439,25 @@
             }
 
             if (!result) {
+                const starterObj = getStarterSampleFallback('Speaking', currentSpeakingTopic.title);
                 result = {
                     band: currentSpeakingTopic.analysis.band,
+                    criteria: buildDefaultCriteria('Speaking', currentSpeakingTopic.analysis.band),
                     errors: currentSpeakingTopic.analysis.errors,
+                    suggestedVocab: currentSpeakingTopic.vocab || [],
                     upgradeVocab: currentSpeakingTopic.analysis.upgradeVocab,
                     corrected: currentSpeakingTopic.analysis.corrected,
-                    samples: currentSpeakingTopic.samples
+                    correctedVi: `(Bản dịch gợi ý — Demo Offline): Bản sửa đã nâng cấp từ vựng và cấu trúc tự nhiên hơn cho câu trả lời "${currentSpeakingTopic.title}". Thêm Gemini API Key trong Cài đặt để dịch sát từng câu theo bài viết thực tế của bạn!`,
+                    samples: {
+                        starter: getStarterSampleForTopic(currentSpeakingTopic, 'Speaking'),
+                        ...currentSpeakingTopic.samples
+                    },
+                    samplesVi: {
+                        starter: starterObj.vi,
+                        basic: `(Bản dịch mẫu Band 4.5–5.0): Phiên bản trả lời ngắn gọn, đúng ngữ pháp cơ bản cho chủ đề "${currentSpeakingTopic.title}".`,
+                        mid: `(Bản dịch mẫu Band 6.0): Phiên bản mở rộng ý tự nhiên, có dùng từ nối và từ vựng khá hơn cho chủ đề "${currentSpeakingTopic.title}".`,
+                        high: `(Bản dịch mẫu Band 7.0–7.5): Phiên bản mạch lạc, giàu collocation và cấu trúc nâng cao cho chủ đề "${currentSpeakingTopic.title}".`
+                    }
                 };
             }
 
@@ -2168,9 +2468,12 @@
                 id: 'h-' + Date.now(),
                 type: 'Speaking',
                 title: `${currentSpeakingTopic.part}: ${currentSpeakingTopic.title}`,
+                prompt: currentSpeakingTopic.prompt,
+                userText,
                 band: result.band,
                 date: getTodayStr(),
-                excerpt: userText.slice(0, 120)
+                excerpt: userText.slice(0, 120),
+                result
             });
             saveState();
 
@@ -2182,18 +2485,19 @@
         function renderSpeakingResult(res) {
             document.getElementById('spk-result-panel').classList.remove('hidden');
             document.getElementById('spk-res-band').textContent = `Ước tính Band ${res.band}`;
+            renderCriteriaGrid('spk-res-criteria', res.criteria || buildDefaultCriteria('Speaking', res.band));
             document.getElementById('spk-res-errors').innerHTML = (res.errors || []).map(e => `
                 <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
                     <div><span class="line-through text-rose-600 font-medium">${e.wrong}</span> <i class="fa-solid fa-arrow-right mx-1 text-xs text-slate-400"></i> <span class="text-emerald-700 font-bold">${e.fix}</span></div>
                     <div class="text-xs text-slate-600 mt-1">${e.reason}</div>
                 </div>
             `).join('');
-            document.getElementById('spk-res-vocab').innerHTML = (res.upgradeVocab || []).map(w => `
-                <button onclick="saveVocabItem('${w.replace(/'/g, "\\'")}', 'Cụm từ nâng band (${currentSpeakingTopic.part})', '')" class="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition">
-                    + ${w}
-                </button>
-            `).join('');
+            renderSuggestedVocabList('spk-res-suggested-vocab', res.suggestedVocab || currentSpeakingTopic?.vocab || []);
+            renderUpgradeVocabPills('spk-res-vocab', res.upgradeVocab || [], `Cụm từ nâng band (${currentSpeakingTopic.part})`);
             document.getElementById('spk-res-corrected').textContent = res.corrected;
+            const corVi = document.getElementById('spk-res-corrected-vi');
+            corVi.textContent = res.correctedVi || '';
+            corVi.classList.add('hidden');
 
             const defaultTier = getTierInfo(appState.targetBand).key;
             switchSpeakingSampleBand(defaultTier);
@@ -2207,101 +2511,10 @@
                     : 'spk-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
             });
             document.getElementById('spk-sample-text').textContent = currentSpeakingResult.samples[bandKey] || '';
-        }
-
-        /* =========================================================
-           7. EXAMINER MODE (VIRTUAL IELTS EXAMINER)
-           ========================================================= */
-        const EXAMINER_SCRIPT = {
-            'Part 1': [
-                'Good afternoon! My name is Sarah. Can you tell me where you live and what you like about your hometown?',
-                'That sounds interesting! Do you enjoy going to cafés or spending time outdoors in your free time?',
-                'Thank you. Let’s move on to Part 2 now!'
-            ],
-            'Part 2': [
-                'For Part 2, I would like you to describe a room or place in your home that you enjoy spending time in. You have 1 minute to prepare and 2 minutes to speak. Please go ahead whenever you are ready.'
-            ],
-            'Part 3': [
-                'We have been talking about places at home. In general, do you think living in a big city is better than living in the countryside?',
-                'Why do you think many young people today prefer a fast-paced urban lifestyle?'
-            ]
-        };
-
-        function startExaminerSession() {
-            examMessages = [];
-            examStep = 0;
-            clearInterval(examTimerInterval);
-            document.getElementById('exam-chat-log').innerHTML = '';
-            advanceExaminerPart('Part 1');
-        }
-
-        function advanceExaminerPart(part) {
-            document.getElementById('exam-part-badge').textContent = part;
-            clearInterval(examTimerInterval);
-            examSecondsLeft = part === 'Part 1' ? 240 : part === 'Part 2' ? 180 : 240;
-            document.getElementById('exam-timer').textContent = formatMMSS(examSecondsLeft);
-            examTimerInterval = setInterval(() => {
-                if (examSecondsLeft > 0) {
-                    examSecondsLeft--;
-                    document.getElementById('exam-timer').textContent = formatMMSS(examSecondsLeft);
-                } else {
-                    clearInterval(examTimerInterval);
-                    showToast(`Hết giờ ${part}!`, 'info');
-                }
-            }, 1000);
-            examStep = 0;
-            const firstQ = EXAMINER_SCRIPT[part][0];
-            appendExamBubble('examiner', firstQ);
-        }
-
-        function appendExamBubble(role, text) {
-            examMessages.push({ role, text });
-            const log = document.getElementById('exam-chat-log');
-            const isEx = role === 'examiner';
-            const div = document.createElement('div');
-            div.className = `flex ${isEx ? 'justify-start' : 'justify-end'} animate-fade-in`;
-            div.innerHTML = `
-                <div class="max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${isEx ? 'bg-white border border-slate-200 text-slate-800' : 'bg-indigo-600 text-white'}">
-                    <div class="whitespace-pre-line">${text}</div>
-                    ${isEx ? `<button onclick="speakText(\`${text.replace(/`/g, '')}\`, 1.0)" class="mt-2 text-xs font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-volume-high mr-1"></i>Nghe giám khảo</button>` : ''}
-                </div>
-            `;
-            log.appendChild(div);
-            log.scrollTop = log.scrollHeight;
-        }
-
-        async function sendExaminerReply() {
-            const input = document.getElementById('exam-input');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-            appendExamBubble('user', text);
-
-            const currentPart = document.getElementById('exam-part-badge').textContent;
-
-            if (appState.apiKey?.trim()) {
-                try {
-                    const sys = `You are Sarah, a friendly and realistic IELTS Speaking examiner conducting ${currentPart}. Ask one natural follow-up question in English (2-3 sentences max).`;
-                    const convo = examMessages.map(m => `${m.role === 'examiner' ? 'Examiner' : 'Candidate'}: ${m.text}`).join('\n');
-                    const reply = await callGeminiAPI(convo, sys, false);
-                    appendExamBubble('examiner', reply);
-                    return;
-                } catch {
-                    // Fallback to script
-                }
-            }
-
-            examStep++;
-            const script = EXAMINER_SCRIPT[currentPart] || [];
-            if (examStep < script.length) {
-                setTimeout(() => appendExamBubble('examiner', script[examStep]), 500);
-            } else {
-                const nextReply = currentPart === 'Part 1'
-                    ? 'Great answer! Now you can click Part 2 above to continue with the Cue Card.'
-                    : currentPart === 'Part 2'
-                    ? 'Thank you for speaking. You used nice ideas! Click Part 3 above to answer follow-up questions.'
-                    : 'Thank you very much. That concludes the Speaking test! Click "Nhận xét" to get your feedback summary.';
-                setTimeout(() => appendExamBubble('examiner', nextReply), 500);
+            const viEl = document.getElementById('spk-sample-vi');
+            if (viEl) {
+                viEl.textContent = currentSpeakingResult.samplesVi?.[bandKey] || '';
+                viEl.classList.add('hidden');
             }
         }
 
@@ -2515,7 +2728,16 @@
             let result = null;
             if (appState.apiKey?.trim()) {
                 try {
-                    const sys = `You are an expert IELTS Writing examiner and Vietnamese tutor. Respond ONLY with valid JSON containing keys: band (string like "5.5"), errors (array of {wrong, fix, reason} with reason in Vietnamese), upgradeVocab (array of English phrases), corrected (string full improved English essay), samples ({basic, mid, high} strings).`;
+                    const sys = `You are an expert IELTS Writing examiner and Vietnamese tutor. Respond ONLY with valid JSON containing keys:
+- band (string like "5.5")
+- criteria (array of 4 objects for Task Response / Achievement (TR/TA), Coherence & Cohesion (CC), Lexical Resource (LR), Grammatical Range & Accuracy (GR); each {name, score, comment} with comment in Vietnamese)
+- errors (array of {wrong, fix, reason} with reason in Vietnamese)
+- suggestedVocab (array of 4 objects {word, pos, ipa, meaning} with meaning in Vietnamese)
+- upgradeVocab (array of 3-5 academic English phrases)
+- corrected (string full improved English essay)
+- correctedVi (string accurate Vietnamese translation of corrected)
+- samples ({starter, basic, mid, high} English essays/reports for bands 2.0-3.5, 4.5-5.0, 6.0, 7.0-7.5)
+- samplesVi ({starter, basic, mid, high} Vietnamese translations matching each sample).`;
                     const prompt = `Task: ${currentWritingTopic.task}\nPrompt: ${currentWritingTopic.prompt}\nStudent Essay: ${userText}\nTarget band: ${appState.targetBand}`;
                     result = await callGeminiAPI(prompt, sys, true);
                 } catch {
@@ -2524,37 +2746,62 @@
             }
 
             if (!result) {
+                const starterObj = getStarterSampleFallback('Writing', currentWritingTopic.title);
+                const fallbackSuggested = (currentWritingTopic.analysis.upgradeVocab || []).map(w => ({
+                    word: w,
+                    pos: 'phr.',
+                    ipa: '',
+                    meaning: `Cụm từ học thuật cho ${currentWritingTopic.task}`
+                }));
                 result = {
                     band: currentWritingTopic.analysis.band,
+                    criteria: buildDefaultCriteria('Writing', currentWritingTopic.analysis.band),
                     errors: currentWritingTopic.analysis.errors,
+                    suggestedVocab: fallbackSuggested,
                     upgradeVocab: currentWritingTopic.analysis.upgradeVocab,
                     corrected: currentWritingTopic.analysis.corrected,
-                    samples: currentWritingTopic.samples
+                    correctedVi: `(Bản dịch gợi ý — Demo Offline): Bài viết sửa đã cải thiện độ mạch lạc, từ vựng học thuật và ngữ pháp cho đề "${currentWritingTopic.title}". Thêm Gemini API Key trong Cài đặt để dịch chi tiết từng câu!`,
+                    samples: {
+                        starter: getStarterSampleForTopic(currentWritingTopic, 'Writing'),
+                        ...currentWritingTopic.samples
+                    },
+                    samplesVi: {
+                        starter: starterObj.vi,
+                        basic: `(Bản dịch mẫu Band 4.5–5.0): Bài viết ngắn gọn, rõ ý cơ bản cho đề "${currentWritingTopic.title}".`,
+                        mid: `(Bản dịch mẫu Band 6.0): Bài viết triển khai luận điểm logic, chia đoạn chuẩn cho đề "${currentWritingTopic.title}".`,
+                        high: `(Bản dịch mẫu Band 7.0–7.5): Bài viết học thuật sâu sắc, dùng cấu trúc phức tạp và collocation tự nhiên cho đề "${currentWritingTopic.title}".`
+                    }
                 };
             }
 
             currentWritingResult = result;
             document.getElementById('wrt-result-panel').classList.remove('hidden');
             document.getElementById('wrt-res-band').textContent = `Ước tính Band ${result.band}`;
+            renderCriteriaGrid('wrt-res-criteria', result.criteria || buildDefaultCriteria('Writing', result.band));
             document.getElementById('wrt-res-errors').innerHTML = (result.errors || []).map(e => `
                 <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
                     <div><span class="line-through text-rose-600 font-medium">${e.wrong}</span> <i class="fa-solid fa-arrow-right mx-1 text-xs text-slate-400"></i> <span class="text-emerald-700 font-bold">${e.fix}</span></div>
                     <div class="text-xs text-slate-600 mt-1">${e.reason}</div>
                 </div>
             `).join('');
-            document.getElementById('wrt-res-vocab').innerHTML = (result.upgradeVocab || []).map(w => `
-                <button onclick="saveVocabItem('${w.replace(/'/g, "\\'")}', 'Từ vựng học thuật (${currentWritingTopic.task})', '')" class="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition">+ ${w}</button>
-            `).join('');
+            renderSuggestedVocabList('wrt-res-suggested-vocab', result.suggestedVocab || []);
+            renderUpgradeVocabPills('wrt-res-vocab', result.upgradeVocab || [], `Từ vựng học thuật (${currentWritingTopic.task})`);
             document.getElementById('wrt-res-corrected').textContent = result.corrected;
+            const wrtVi = document.getElementById('wrt-res-corrected-vi');
+            wrtVi.textContent = result.correctedVi || '';
+            wrtVi.classList.add('hidden');
             switchWritingSampleBand(getTierInfo(appState.targetBand).key);
 
             appState.history.unshift({
                 id: 'hw-' + Date.now(),
                 type: 'Writing',
                 title: `${currentWritingTopic.task}: ${currentWritingTopic.title}`,
+                prompt: currentWritingTopic.prompt,
+                userText,
                 band: result.band,
                 date: getTodayStr(),
-                excerpt: userText.slice(0, 120)
+                excerpt: userText.slice(0, 120),
+                result
             });
             saveState();
 
@@ -2571,21 +2818,53 @@
                     : 'wrt-sband-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
             });
             document.getElementById('wrt-sample-text').textContent = currentWritingResult.samples[bandKey] || '';
+            const viEl = document.getElementById('wrt-sample-vi');
+            if (viEl) {
+                viEl.textContent = currentWritingResult.samplesVi?.[bandKey] || '';
+                viEl.classList.add('hidden');
+            }
+        }
+        function renderSettings() {
+            document.getElementById('set-current-band').value = appState.currentBand;
+            document.getElementById('set-target-band').value = appState.targetBand;
+            document.getElementById('set-api-key').value = appState.apiKey || '';
+            const voiceSel = document.getElementById('set-tts-voice');
+            if (voiceSel) voiceSel.value = appState.ttsVoice || 'en-GB-male';
+            updateAiStatusUI();
+        }
+
+        function saveTtsVoiceSetting() {
+            const voiceSel = document.getElementById('set-tts-voice');
+            if (!voiceSel) return;
+            appState.ttsVoice = voiceSel.value;
+            saveState();
+            showToast('Đã lưu tùy chọn giọng đọc TTS!');
         }
 
         /* =========================================================
-           9. VOCAB BANK & FLASHCARDS
+           9. VOCAB BANK & FLASHCARD 3D
            ========================================================= */
-        function saveVocabItem(word, meaning, example, ipa = '', pos = '') {
-            const exists = appState.vocab.some(v => v.word.toLowerCase() === word.toLowerCase());
-            if (exists) {
-                showToast(`"${word}" đã có trong sổ từ vựng.`, 'info');
+        function saveVocabItem(word, meaning, example = '', ipa = '', pos = '') {
+            const cleanWord = String(word || '').trim();
+            if (!cleanWord) return;
+            if (isWordSaved(cleanWord)) {
+                showToast(`"${cleanWord}" đã có trong sổ từ vựng.`, 'info');
                 return;
             }
-            appState.vocab.unshift({ word, ipa, pos, meaning, example });
+            appState.vocab.unshift({
+                word: cleanWord,
+                meaning: String(meaning || '').trim(),
+                example: String(example || '').trim(),
+                ipa: String(ipa || '').trim(),
+                pos: String(pos || '').trim()
+            });
             saveState();
-            document.getElementById('sidebar-vocab-count').textContent = appState.vocab.length;
-            showToast(`Đã lưu "${word}" vào sổ từ vựng!`);
+            const badge = document.getElementById('sidebar-vocab-count');
+            if (badge) badge.textContent = appState.vocab.length;
+            const stat = document.getElementById('stat-vocab-count');
+            if (stat) stat.textContent = appState.vocab.length;
+            renderVocabBank();
+            showToast(`Đã lưu "${cleanWord}" vào sổ từ vựng!`);
         }
 
         function addManualVocab() {
@@ -2595,7 +2874,7 @@
             const meaning = document.getElementById('add-vocab-meaning').value.trim();
             const example = document.getElementById('add-vocab-example').value.trim();
             if (!word || !meaning) {
-                showToast('Nhập từ tiếng Anh và nghĩa tiếng Việt nhé!', 'error');
+                showToast('Vui lòng nhập Từ tiếng Anh và Nghĩa tiếng Việt!', 'error');
                 return;
             }
             saveVocabItem(word, meaning, example, ipa, pos);
@@ -2603,120 +2882,356 @@
             document.getElementById('add-vocab-ipa').value = '';
             document.getElementById('add-vocab-meaning').value = '';
             document.getElementById('add-vocab-example').value = '';
-            renderVocabBank();
         }
 
-        function deleteVocab(index) {
-            appState.vocab.splice(index, 1);
+        function deleteVocabItem(idx) {
+            appState.vocab.splice(idx, 1);
             saveState();
             renderVocabBank();
+            refreshResultSaveButtons();
+            showToast('Đã xóa từ vựng.', 'info');
         }
 
         function renderVocabBank() {
-            document.getElementById('sidebar-vocab-count').textContent = appState.vocab.length;
             const grid = document.getElementById('vocab-list-grid');
+            const badge = document.getElementById('sidebar-vocab-count');
+            if (badge) badge.textContent = appState.vocab.length;
+            if (!grid) return;
+
             if (appState.vocab.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-sm text-slate-400 py-10 bg-white rounded-3xl border border-dashed border-slate-200">Chưa có từ vựng nào. Hãy lưu từ khi luyện Speaking hoặc Writing!</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400 bg-white rounded-3xl border border-dashed border-slate-200">Chưa có từ vựng nào. Bấm "+ Lưu" khi luyện Speaking/Writing hoặc thêm thủ công ở trên!</div>`;
                 return;
             }
+
             grid.innerHTML = appState.vocab.map((v, idx) => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-3">
                     <div>
                         <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="font-extrabold text-indigo-700 text-base">${v.word}</span>
-                                    ${v.pos ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 font-bold text-[10px] border border-indigo-100">${v.pos}</span>` : ''}
-                                </div>
-                                ${v.ipa ? `<div class="font-mono text-xs text-slate-500 mt-0.5">${v.ipa}</div>` : ''}
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h4 class="font-extrabold text-indigo-700 text-base">${v.word}</h4>
+                                ${v.pos ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${v.pos}</span>` : ''}
                             </div>
-                            <div class="flex gap-1 shrink-0">
-                                <button onclick="speakText('${v.word.replace(/'/g, "\\'")}', 0.9)" class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center text-xs"><i class="fa-solid fa-volume-high"></i></button>
-                                <button onclick="deleteVocab(${idx})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="speakText('${escapeJs(v.word)}', 0.9)" title="Nghe phát âm" class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs"><i class="fa-solid fa-volume-high"></i></button>
+                                <button onclick="deleteVocabItem(${idx})" title="Xóa" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-400 flex items-center justify-center text-xs"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </div>
-                        <div class="text-sm font-semibold text-slate-700 mt-1.5">${v.meaning}</div>
-                        ${v.example ? `<p class="text-xs text-slate-500 italic mt-2">"${v.example}"</p>` : ''}
+                        ${v.ipa ? `<div class="font-mono text-xs text-slate-500 mt-0.5">${v.ipa}</div>` : ''}
+                        <div class="text-sm font-semibold text-slate-800 mt-2">${v.meaning || ''}</div>
+                        ${v.example ? `<p class="text-xs text-slate-500 italic mt-1.5">"${v.example}"</p>` : ''}
                     </div>
                 </div>
             `).join('');
-            updateFlashcardUI();
+
+            if (!document.getElementById('vocab-flashcard-panel')?.classList.contains('hidden')) {
+                updateFlashcardUI();
+            }
         }
 
         function toggleFlashcardMode() {
             const panel = document.getElementById('vocab-flashcard-panel');
+            if (!panel) return;
+            if (appState.vocab.length === 0) {
+                showToast('Hãy thêm ít nhất 1 từ vựng để ôn Flashcard!', 'info');
+                return;
+            }
             panel.classList.toggle('hidden');
-            isFlashcardFlipped = false;
-            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
-            updateFlashcardUI();
+            if (!panel.classList.contains('hidden')) {
+                flashcardIndex = 0;
+                isFlashcardFlipped = false;
+                updateFlashcardUI();
+            }
         }
 
         function updateFlashcardUI() {
-            if (appState.vocab.length === 0) return;
-            flashcardIndex = Math.max(0, Math.min(flashcardIndex, appState.vocab.length - 1));
+            const inner = document.getElementById('flashcard-inner');
+            if (!inner || appState.vocab.length === 0) return;
+            if (flashcardIndex >= appState.vocab.length) flashcardIndex = 0;
+            if (flashcardIndex < 0) flashcardIndex = appState.vocab.length - 1;
             const item = appState.vocab[flashcardIndex];
-            document.getElementById('fc-word').textContent = item.word;
-            const posEl = document.getElementById('fc-pos');
-            posEl.textContent = item.pos || '';
-            posEl.classList.toggle('hidden', !item.pos);
-            const ipaEl = document.getElementById('fc-ipa');
-            ipaEl.textContent = item.ipa || '';
-            ipaEl.classList.toggle('hidden', !item.ipa);
-            document.getElementById('fc-meaning').textContent = item.meaning;
-            document.getElementById('fc-example').textContent = item.example ? `"${item.example}"` : 'Chưa có câu ví dụ.';
+            document.getElementById('fc-pos').textContent = item.pos || 'word';
+            document.getElementById('fc-word').textContent = item.word || '';
+            document.getElementById('fc-ipa').textContent = item.ipa || '';
+            document.getElementById('fc-meaning').textContent = item.meaning || '';
+            document.getElementById('fc-example').textContent = item.example ? `"${item.example}"` : '';
             document.getElementById('fc-counter').textContent = `${flashcardIndex + 1} / ${appState.vocab.length}`;
+            inner.classList.toggle('rotate-y-180', isFlashcardFlipped);
         }
 
         function flipFlashcard() {
             isFlashcardFlipped = !isFlashcardFlipped;
-            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isFlashcardFlipped);
+            document.getElementById('flashcard-inner')?.classList.toggle('rotate-y-180', isFlashcardFlipped);
         }
 
         function nextFlashcard() {
-            if (appState.vocab.length === 0) return;
-            flashcardIndex = (flashcardIndex + 1) % appState.vocab.length;
             isFlashcardFlipped = false;
-            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            flashcardIndex++;
             updateFlashcardUI();
         }
 
         function prevFlashcard() {
-            if (appState.vocab.length === 0) return;
-            flashcardIndex = (flashcardIndex - 1 + appState.vocab.length) % appState.vocab.length;
             isFlashcardFlipped = false;
-            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            flashcardIndex--;
             updateFlashcardUI();
         }
 
         /* =========================================================
-           10. HISTORY & SETTINGS (EXPORT/IMPORT JSON)
+           10. EXAMINER MODE (VIRTUAL IELTS EXAMINER)
            ========================================================= */
+        function appendExamBubble(role, text) {
+            const log = document.getElementById('exam-chat-log');
+            if (!log) return;
+            const isUser = role === 'user';
+            const bubble = document.createElement('div');
+            bubble.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+            bubble.innerHTML = `
+                <div class="max-w-[80%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed shadow-sm ${
+                    isUser
+                        ? 'bg-indigo-600 text-white rounded-br-sm'
+                        : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                }">
+                    ${!isUser ? `<div class="text-[10px] font-bold text-indigo-600 mb-1 uppercase">Examiner</div>` : ''}
+                    ${text}
+                </div>
+            `;
+            log.appendChild(bubble);
+            log.scrollTop = log.scrollHeight;
+            examMessages.push({ role, text });
+        }
+
+        function startExaminerSession() {
+            clearInterval(examTimerInterval);
+            examMessages = [];
+            examStep = 0;
+            const log = document.getElementById('exam-chat-log');
+            if (log) log.innerHTML = '';
+            advanceExaminerPart('Part 1');
+        }
+
+        function advanceExaminerPart(part) {
+            clearInterval(examTimerInterval);
+            const badge = document.getElementById('exam-part-badge');
+            if (badge) badge.textContent = part;
+
+            if (part === 'Part 1') {
+                examSecondsLeft = 240;
+                appendExamBubble('examiner', "Good day! Welcome to the IELTS Speaking test. In Part 1, I'd like to ask you some questions about yourself. Let's start with your hometown: Where are you from, and what do you like most about living there?");
+            } else if (part === 'Part 2') {
+                examSecondsLeft = 180;
+                appendExamBubble('examiner', "Now we'll move on to Part 2. Describe a room or place in your home that you enjoy spending time in. You should say where it is, what it looks like, what you usually do there, and explain why you like it.");
+            } else {
+                examSecondsLeft = 300;
+                appendExamBubble('examiner', "Let's move to Part 3 and discuss city life versus the countryside. What do you think are the main advantages of living in a big city compared to a rural area?");
+            }
+
+            const timerEl = document.getElementById('exam-timer');
+            if (timerEl) timerEl.textContent = formatMMSS(examSecondsLeft);
+            examTimerInterval = setInterval(() => {
+                if (examSecondsLeft > 0) {
+                    examSecondsLeft--;
+                    if (timerEl) timerEl.textContent = formatMMSS(examSecondsLeft);
+                } else {
+                    clearInterval(examTimerInterval);
+                    showToast(`Hết giờ cho ${part}!`, 'info');
+                }
+            }, 1000);
+        }
+
+        async function sendExaminerReply() {
+            const input = document.getElementById('exam-input');
+            const text = input?.value.trim();
+            if (!text) return;
+            input.value = '';
+            appendExamBubble('user', text);
+
+            if (appState.apiKey?.trim()) {
+                try {
+                    const part = document.getElementById('exam-part-badge')?.textContent || 'Part 1';
+                    const convo = examMessages.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
+                    const reply = await callGeminiAPI(convo, `You are a friendly IELTS Speaking examiner conducting ${part}. Acknowledge the candidate briefly and ask 1 natural follow-up question in English.`, false);
+                    if (reply) {
+                        appendExamBubble('examiner', reply);
+                        return;
+                    }
+                } catch { /* fallback to offline script */ }
+            }
+
+            const followUps = [
+                'Thank you. Could you tell me a bit more about why you feel that way?',
+                'That sounds interesting! Do you think this has changed much in recent years?',
+                'I see. What about your friends or family — do they share the same opinion?'
+            ];
+            appendExamBubble('examiner', followUps[examStep % followUps.length]);
+            examStep++;
+        }
+
+        /* =========================================================
+           11. HISTORY & SETTINGS ACTIONS
+           ========================================================= */
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function renderHistory() {
-            const box = document.getElementById('history-list');
+            const list = document.getElementById('history-list');
+            if (!list) return;
             if (appState.history.length === 0) {
-                box.innerHTML = `<div class="bg-white rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-400">Chưa có lịch sử bài làm nào.</div>`;
+                list.innerHTML = `<div class="text-sm text-slate-400 text-center py-10 bg-white rounded-3xl border border-dashed border-slate-200">Chưa có lịch sử bài làm nào.</div>`;
                 return;
             }
-            box.innerHTML = appState.history.map(h => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            list.innerHTML = appState.history.map((h, idx) => `
+                <div onclick="openHistoryDetail(${idx})" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${h.type === 'Speaking' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">${h.type}</span>
-                            <span class="text-xs text-slate-400 font-medium">${h.date}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${h.type === 'Writing' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${h.type}</span>
+                            <span class="text-xs text-slate-400">${h.date}</span>
                         </div>
-                        <h4 class="font-bold text-slate-900 text-sm">${h.title}</h4>
-                        <p class="text-xs text-slate-500 mt-1 truncate">${h.excerpt}...</p>
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(h.title)}</h4>
+                        ${h.excerpt ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">"${escapeHtml(h.excerpt)}..."</p>` : ''}
+                        <div class="text-[11px] font-semibold text-indigo-600 mt-2"><i class="fa-solid fa-eye mr-1"></i>Bấm để xem lại bài làm</div>
                     </div>
-                    <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold shrink-0">Band ${h.band}</span>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">Band ${h.band}</span>
+                        <button onclick="event.stopPropagation(); deleteHistoryItem(${idx})" title="Xóa bài này" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </div>
                 </div>
             `).join('');
         }
 
-        function renderSettings() {
-            document.getElementById('set-current-band').value = appState.currentBand;
-            document.getElementById('set-target-band').value = appState.targetBand;
-            document.getElementById('set-api-key').value = appState.apiKey || '';
-            updateAiStatusUI();
+        function openHistoryDetail(idx) {
+            const h = appState.history[idx];
+            if (!h) return;
+
+            const isWriting = h.type === 'Writing';
+            const badge = document.getElementById('hm-type-badge');
+            badge.textContent = h.type;
+            badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isWriting ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}`;
+            document.getElementById('hm-date').textContent = h.date || '';
+            document.getElementById('hm-band').textContent = `Band ${h.band}`;
+            document.getElementById('hm-title').textContent = h.title || '';
+
+            const res = h.result || null;
+            const body = document.getElementById('hm-body');
+            let html = '';
+
+            if (h.prompt) {
+                html += `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <div class="text-[11px] font-bold text-slate-500 uppercase">Đề bài</div>
+                        <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(h.prompt)}</p>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-1">
+                    <div class="text-[11px] font-bold text-indigo-700 uppercase">Bài làm của bạn</div>
+                    <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(h.userText || (h.excerpt ? h.excerpt + '...' : 'Không có nội dung lưu trữ.'))}</p>
+                </div>
+            `;
+
+            if (!res) {
+                html += `
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                        <i class="fa-solid fa-circle-info mr-1.5"></i>Bài này được lưu từ phiên bản cũ nên chỉ có đoạn trích ngắn. Từ các bài phân tích mới về sau, toàn bộ điểm tiêu chí, lỗi sửa, từ vựng và bài mẫu đều sẽ được lưu đầy đủ tại đây!
+                    </div>
+                `;
+            } else {
+                const criteria = res.criteria || buildDefaultCriteria(h.type, h.band);
+                html += `
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-500 uppercase mb-2"><i class="fa-solid fa-clipboard-check text-indigo-500 mr-1.5"></i>Chấm điểm chi tiết theo tiêu chí IELTS</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${criteria.map(c => `
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-extrabold text-slate-800">${escapeHtml(c.name)}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold shrink-0">${escapeHtml(c.score)}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(c.comment)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                if (Array.isArray(res.errors) && res.errors.length > 0) {
+                    html += `
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500 uppercase mb-2">Lỗi cần sửa & Giải thích</div>
+                            <div class="space-y-2">
+                                ${res.errors.map(e => `
+                                    <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100 text-xs sm:text-sm">
+                                        <div><span class="line-through text-rose-600 font-medium">${escapeHtml(e.wrong)}</span> <i class="fa-solid fa-arrow-right mx-1 text-xs text-slate-400"></i> <span class="text-emerald-700 font-bold">${escapeHtml(e.fix)}</span></div>
+                                        <div class="text-xs text-slate-600 mt-1">${escapeHtml(e.reason)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (res.corrected) {
+                    html += `
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-emerald-800 uppercase">Bài sửa hoàn chỉnh</span>
+                                <div class="flex gap-1.5">
+                                    ${res.correctedVi ? `<button onclick="toggleTranslation('hm-corrected-vi', this)" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt</button>` : ''}
+                                    <button onclick="speakText('${escapeJs(res.corrected)}', 1.0)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>
+                                    <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-stop"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-emerald-950 whitespace-pre-line leading-relaxed">${escapeHtml(res.corrected)}</p>
+                            ${res.correctedVi ? `<div id="hm-corrected-vi" class="hidden pt-2 border-t border-emerald-200/70 text-xs text-emerald-900 whitespace-pre-line leading-relaxed italic">${escapeHtml(res.correctedVi)}</div>` : ''}
+                        </div>
+                    `;
+                }
+
+                if (Array.isArray(res.upgradeVocab) && res.upgradeVocab.length > 0) {
+                    html += `
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500 uppercase mb-2">Cụm từ nâng band (bấm để lưu)</div>
+                            <div class="flex flex-wrap gap-2">
+                                ${res.upgradeVocab.map(w => {
+                                    const saved = isWordSaved(w);
+                                    const cls = saved
+                                        ? 'px-3 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold transition cursor-default'
+                                        : 'px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition';
+                                    const inner = saved
+                                        ? `<i class="fa-solid fa-check mr-1 text-emerald-600"></i>${escapeHtml(w)} <span class="text-[10px] opacity-80">(Đã lưu)</span>`
+                                        : `+ ${escapeHtml(w)}`;
+                                    return `<button data-save-word="${escapeHtml(w)}" data-save-style="pill" onclick="handleUpgradePillClick(this, '${escapeJs(w)}', '${escapeJs(h.title)}', '')" class="${cls}">${inner}</button>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            body.innerHTML = html;
+            const modal = document.getElementById('history-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHistoryModal() {
+            stopSpeech();
+            const modal = document.getElementById('history-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function deleteHistoryItem(idx) {
+            appState.history.splice(idx, 1);
+            saveState();
+            renderHistory();
+            renderDashboard();
+            showToast('Đã xóa mục lịch sử.', 'info');
         }
 
         function saveBandSettings() {
@@ -2724,14 +3239,14 @@
             appState.targetBand = document.getElementById('set-target-band').value;
             saveState();
             renderDashboard();
-            showToast('Đã cập nhật mục tiêu Band điểm!');
+            showToast('Đã lưu mục tiêu Band điểm!');
         }
 
         function saveApiKey() {
             appState.apiKey = document.getElementById('set-api-key').value.trim();
             saveState();
             updateAiStatusUI();
-            showToast(appState.apiKey ? 'Đã lưu Gemini API Key! AI trực tiếp đã sẵn sàng.' : 'Đã xóa API Key.');
+            showToast(appState.apiKey ? 'Đã lưu Gemini API Key!' : 'Đã xóa API Key (chuyển sang Demo/Offline).');
         }
 
         function clearApiKey() {
@@ -2739,11 +3254,12 @@
             document.getElementById('set-api-key').value = '';
             saveState();
             updateAiStatusUI();
-            showToast('Đã chuyển về chế độ Demo/Offline.', 'info');
+            showToast('Đã xóa Gemini API Key.', 'info');
         }
 
         function exportDataJson() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2763,282 +3279,70 @@
                     appState = { ...structuredClone(DEFAULT_STATE), ...parsed };
                     saveState();
                     renderDashboard();
+                    renderVocabBank();
+                    renderHistory();
                     renderSettings();
-                    showToast('Khôi phục dữ liệu JSON thành công!');
+                    showToast('Đã khôi phục dữ liệu từ file JSON!');
                 } catch {
                     showToast('File JSON không hợp lệ!', 'error');
                 }
             };
             reader.readAsText(file);
+            event.target.value = '';
         }
 
         function resetDemoData() {
             appState = structuredClone(DEFAULT_STATE);
-            appState.onboarded = true;
+            localStorage.removeItem(STORAGE_KEY);
             saveState();
             renderDashboard();
             renderVocabBank();
             renderHistory();
             renderSettings();
-            showToast('Đã khôi phục dữ liệu mẫu ban đầu.', 'info');
+            showToast('Đã khôi phục dữ liệu mặc định!', 'info');
         }
 
         /* =========================================================
-           11. INITIALIZATION
+           12. INITIALIZATION & ONBOARDING
            ========================================================= */
-        document.getElementById('onboard-save-btn').addEventListener('click', () => {
-            appState.currentBand = document.getElementById('onboard-current-band').value;
-            appState.targetBand = document.getElementById('onboard-target-band').value;
-            appState.onboarded = true;
-            saveState();
-            document.getElementById('onboarding-modal').classList.add('hidden');
-            document.getElementById('onboarding-modal').classList.remove('flex');
-            renderDashboard();
-            showToast(`Thiết lập xong! Mục tiêu: Band ${appState.currentBand} → ${appState.targetBand}`);
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             renderSpeakingTopics('All');
             renderWritingTopics('All');
-            switchTab('dashboard');
+            renderDashboard();
+            renderVocabBank();
+            renderHistory();
+            renderSettings();
 
+            // Show Onboarding Modal on first visit
             if (!appState.onboarded) {
                 const modal = document.getElementById('onboarding-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        });
-    </script>
-
-    <!-- ==================== FIREBASE AUTH & FIRESTORE SYNC MODULE ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Firebase configuration provided by user
-        const firebaseConfig = {
-            apiKey: "AIzaSyCpvoxJG-Q81hBsHHb1DK7hEkwWj-e0F2k",
-            authDomain: "ielts-studio-sync.firebaseapp.com",
-            projectId: "ielts-studio-sync",
-            storageBucket: "ielts-studio-sync.firebasestorage.app",
-            messagingSenderId: "527785263281",
-            appId: "1:527785263281:web:0d94cb938c323e0eeee290"
-        };
-
-        const fbApp = initializeApp(firebaseConfig);
-        const fbAuth = getAuth(fbApp);
-        const fbDb = getFirestore(fbApp);
-        const googleProvider = new GoogleAuthProvider();
-
-        let currentUser = null;
-        let syncTimer = null;
-        // Build payload to store on users/{uid}, including geminiApiKey
-        function getSyncPayload() {
-            return {
-                onboarded: Boolean(appState.onboarded),
-                currentBand: appState.currentBand,
-                targetBand: appState.targetBand,
-                geminiApiKey: (appState.apiKey || '').trim(),
-                streak: appState.streak || 0,
-                checkinDates: Array.isArray(appState.checkinDates) ? appState.checkinDates : [],
-                vocab: Array.isArray(appState.vocab) ? appState.vocab : [],
-                history: Array.isArray(appState.history) ? appState.history : [],
-                updatedAt: new Date().toISOString()
-            };
-        }
-
-        function setSyncBadge(state, text) {
-            const el = document.getElementById('cloud-sync-status');
-            if (!el) return;
-            const map = {
-                synced: { cls: 'text-emerald-600', icon: 'fa-cloud-arrow-up' },
-                syncing: { cls: 'text-indigo-600', icon: 'fa-spinner fa-spin' },
-                error: { cls: 'text-rose-600', icon: 'fa-cloud-bolt' }
-            };
-            const cfg = map[state] || map.synced;
-            el.className = `text-[10px] font-semibold flex items-center gap-1 ${cfg.cls}`;
-            el.innerHTML = `<i class="fa-solid ${cfg.icon}"></i><span>${text}</span>`;
-        }
-
-        function updateAuthUI(user) {
-            const sbOut = document.getElementById('sidebar-auth-logged-out');
-            const sbIn = document.getElementById('sidebar-auth-logged-in');
-            const setSignIn = document.getElementById('settings-btn-signin');
-            const setSyncNow = document.getElementById('settings-btn-sync-now');
-            const setSignOut = document.getElementById('settings-btn-signout');
-            const setDesc = document.getElementById('settings-auth-desc');
-
-            if (user) {
-                sbOut?.classList.add('hidden');
-                sbIn?.classList.remove('hidden');
-                document.getElementById('sidebar-user-name').textContent = user.displayName || user.email || 'Người dùng';
-                if (user.photoURL) {
-                    document.getElementById('sidebar-user-avatar').src = user.photoURL;
-                }
-                setSignIn?.classList.add('hidden');
-                setSyncNow?.classList.remove('hidden');
-                setSignOut?.classList.remove('hidden');
-                if (setDesc) {
-                    setDesc.innerHTML = `Đang đăng nhập bằng <strong>${user.email || user.displayName}</strong>. Mọi thay đổi được tự động đồng bộ lên <code>users/${user.uid}</code>.`;
-                }
-            } else {
-                sbOut?.classList.remove('hidden');
-                sbIn?.classList.add('hidden');
-                setSignIn?.classList.remove('hidden');
-                setSyncNow?.classList.add('hidden');
-                setSignOut?.classList.add('hidden');
-                if (setDesc) {
-                    setDesc.innerHTML = `Đăng nhập bằng Google để tự động lưu và đồng bộ <strong>Band mục tiêu, Streak, Lịch sử bài làm & Sổ từ vựng</strong> giữa Laptop và Điện thoại (LocalStorage vẫn được giữ làm bộ nhớ đệm offline).`;
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
                 }
             }
-        }
 
-        // Push current state to Firestore users/{uid}
-        async function pushToCloud(showSuccessToast = false) {
-            if (!currentUser) return;
-            setSyncBadge('syncing', 'Đang đồng bộ...');
-            try {
-                const userRef = doc(fbDb, 'users', currentUser.uid);
-                await setDoc(userRef, getSyncPayload(), { merge: true });
-                setSyncBadge('synced', 'Đã đồng bộ');
-                if (showSuccessToast) {
-                    showToast('Đã đồng bộ dữ liệu lên Cloud Firestore!');
-                }
-            } catch (err) {
-                console.error('Firestore push error:', err);
-                setSyncBadge('error', 'Lưu tạm offline');
-                if (showSuccessToast) {
-                    showToast('Không thể đồng bộ lên cloud. Dữ liệu vẫn được lưu offline trên máy.', 'error');
-                }
-            }
-        }
-
-        // Pull state from Firestore users/{uid} on login
-        async function pullFromCloud(user) {
-            setSyncBadge('syncing', 'Đang tải dữ liệu...');
-            try {
-                const userRef = doc(fbDb, 'users', user.uid);
-                const snap = await getDoc(userRef);
-                if (snap.exists()) {
-                    const cloudData = snap.data();
-                    // Sync learning data and geminiApiKey from Firestore users/{uid}
-                    const syncedApiKey = typeof cloudData.geminiApiKey === 'string'
-                        ? cloudData.geminiApiKey
-                        : (appState.apiKey || '');
-                    appState = {
-                        ...structuredClone(DEFAULT_STATE),
-                        ...appState,
-                        onboarded: cloudData.onboarded ?? appState.onboarded,
-                        currentBand: cloudData.currentBand ?? appState.currentBand,
-                        targetBand: cloudData.targetBand ?? appState.targetBand,
-                        apiKey: syncedApiKey,
-                        streak: cloudData.streak ?? appState.streak,
-                        checkinDates: Array.isArray(cloudData.checkinDates) ? cloudData.checkinDates : appState.checkinDates,
-                        vocab: Array.isArray(cloudData.vocab) ? cloudData.vocab : appState.vocab,
-                        history: Array.isArray(cloudData.history) ? cloudData.history : appState.history
-                    };
-                    // Cache cloud data back to LocalStorage without triggering a redundant write
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-
-                    // Close onboarding modal if account is already onboarded
-                    if (appState.onboarded) {
-                        const modal = document.getElementById('onboarding-modal');
-                        modal?.classList.add('hidden');
-                        modal?.classList.remove('flex');
-                    }
-
+            const onboardBtn = document.getElementById('onboard-save-btn');
+            if (onboardBtn) {
+                onboardBtn.addEventListener('click', () => {
+                    appState.currentBand = document.getElementById('onboard-current-band').value;
+                    appState.targetBand = document.getElementById('onboard-target-band').value;
+                    appState.onboarded = true;
+                    saveState();
+                    const modal = document.getElementById('onboarding-modal');
+                    modal?.classList.add('hidden');
+                    modal?.classList.remove('flex');
                     renderDashboard();
-                    renderVocabBank();
-                    renderHistory();
-                    renderSettings();
-                    setSyncBadge('synced', 'Đã đồng bộ');
-                } else {
-                    // First-time sign-in: upload current local progress to Firestore
-                    await pushToCloud(false);
-                }
-            } catch (err) {
-                console.error('Firestore pull error:', err);
-                setSyncBadge('error', 'Dùng bản offline');
+                    showToast('Chào mừng bạn đến với IELTS Studio!');
+                });
             }
-        }
 
-        // Debounced auto-sync called from saveState()
-        window.scheduleCloudSync = function () {
-            if (!currentUser) return;
-            clearTimeout(syncTimer);
-            setSyncBadge('syncing', 'Chờ đồng bộ...');
-            syncTimer = setTimeout(() => {
-                pushToCloud(false);
-            }, 600);
-        };
-
-        window.forceCloudSync = function () {
-            if (!currentUser) {
-                showToast('Vui lòng đăng nhập Google trước khi đồng bộ.', 'info');
-                return;
+            // Ensure speechSynthesis voices are loaded
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
             }
-            pushToCloud(true);
-        };
 
-        window.signInWithGoogle = async function () {
-            try {
-                const res = await signInWithPopup(fbAuth, googleProvider);
-                showToast(`Xin chào ${res.user.displayName || 'bạn'}! Đang đồng bộ dữ liệu...`);
-            } catch (err) {
-                console.error('Google sign-in error:', err);
-                if (err?.code === 'auth/unauthorized-domain') {
-                    const host = window.location.hostname || '(file cục bộ)';
-                    showToast(`Domain "${host}" chưa được cấp phép. Hãy thêm vào Firebase → Authentication → Settings → Authorized domains.`, 'error');
-                } else {
-                    showToast('Đăng nhập Google không thành công. Vui lòng thử lại.', 'error');
-                }
-            }
-        };
-
-        window.signOutGoogle = async function () {
-            try {
-                // Cancel any pending cloud sync before signing out
-                clearTimeout(syncTimer);
-                syncTimer = null;
-
-                await signOut(fbAuth);
-
-                // Clear cached account data from LocalStorage and reset state to default
-                currentUser = null;
-                localStorage.removeItem(STORAGE_KEY);
-                appState = structuredClone(DEFAULT_STATE);
-
-                // Refresh UI across all tabs so no previous account data remains visible
-                renderDashboard();
-                renderVocabBank();
-                renderHistory();
-                renderSettings();
-
-                showToast('Đã đăng xuất và đặt lại dữ liệu về mặc định.', 'info');
-            } catch (err) {
-                console.error('Sign-out error:', err);
-                showToast('Không thể đăng xuất lúc này.', 'error');
-            }
-        };
-
-        onAuthStateChanged(fbAuth, async (user) => {
-            currentUser = user;
-            updateAuthUI(user);
-            if (user) {
-                await pullFromCloud(user);
-            }
+            switchTab('dashboard');
         });
     </script>
 </body>
